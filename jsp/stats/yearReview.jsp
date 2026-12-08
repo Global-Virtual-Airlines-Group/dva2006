@@ -165,7 +165,9 @@ golgotha.local.loadTracks = function(id, yr) {
 			data.addColumn({type:'string',role:'style'});
 			data.addColumn({type:'string',role:'tooltip'});
 			data.addRows(js.landingScores);
-			chart.draw(data,golgotha.charts.buildOptions({title:'Landing Scores',legend:{position:'none'}}));
+			const opts = golgotha.charts.buildOptions({title:'Landing Scores',legend:{position:'none'}});
+			opts.vAxis.minValue = 0;
+			chart.draw(data,opts);
 
 			// Plot Flight Score chart
 			chart = new google.visualization.PieChart(document.getElementById('fsChart'));
