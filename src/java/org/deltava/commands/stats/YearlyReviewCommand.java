@@ -21,7 +21,7 @@ import org.deltava.util.system.SystemData;
 /**
  * A Web Site Command to display a Year in Review page. 
  * @author Luke
- * @version 12.5
+ * @version 13.0
  * @since 12.4
  */
 
@@ -76,7 +76,7 @@ public class YearlyReviewCommand extends AbstractCommand {
 			}
 			
 			// Remove future flights - clone data before you do so since the cache may be local
-			List<Integer> years = data.stream().mapToInt(fr -> LocalDate.ofInstant(fr.getDate(), ZoneOffset.UTC).getYear()).distinct().boxed().toList();
+			List<Integer> years = data.stream().mapToInt(fr -> LocalDate.ofInstant(fr.getDate(), ZoneOffset.UTC).getYear()).distinct().boxed().collect(Collectors.toList());
 			Collection<FlightReport> flights = data.stream().filter(fr -> fr.getDate().isBefore(ed)).toList();
 			Collections.sort(years, Comparator.reverseOrder());
 			

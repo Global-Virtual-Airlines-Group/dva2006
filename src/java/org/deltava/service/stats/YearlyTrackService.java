@@ -6,7 +6,7 @@ import static jakarta.servlet.http.HttpServletResponse.*;
 import java.time.*;
 import java.util.*;
 import java.util.function.Function;
-
+import java.util.stream.Collectors;
 import java.sql.Connection;
 
 import org.json.*;
@@ -28,7 +28,7 @@ import org.deltava.util.system.SystemData;
 /**
  * A Web Sevice to display a yaer's worth of flight tracks for the Year in Review page.
  * @author Luke
- * @version 12.5
+ * @version 13.0
  * @since 12.4
  */
 
@@ -97,7 +97,7 @@ public class YearlyTrackService extends WebService {
 			}
 			
 			// Get this year's flights, split into ACARS and non-ACARS
-			Collection<FlightReport> flights = data.stream().filter(fr -> fr.getDate().isAfter(sd) && fr.getDate().isBefore(ed)).toList();
+			Collection<FlightReport> flights = data.stream().filter(fr -> fr.getDate().isAfter(sd) && fr.getDate().isBefore(ed)).collect(Collectors.toList());
 			eqCounts.addAll(CollectionUtils.count(flights, FlightReport::getEquipmentType));
 			Collection<ACARSFlightReport> acarsFlights = flights.stream().filter(ACARSFlightReport.class::isInstance).map(ACARSFlightReport.class::cast).toList();
 			flights.removeAll(acarsFlights);
