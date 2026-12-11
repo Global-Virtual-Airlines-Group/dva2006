@@ -118,10 +118,16 @@ table.form td.eliteStatus, .button {
  <td colspan="3">FLIGHT EVALUATIONS<span id="evalToggle" class="toggle nophone" onclick="void golgotha.util.toggleExpand(this, 'eval')">COLLAPSE</span></td>
 </tr>
 <tr class="eval">
- <td colspan="3"><table style="width:100%"><tr><td style="width:48%"><div id="lsChart" style="height:360px"></div></td><td style="width:48%"><div id="fsChart" style="height:360px"></div></td></tr></table></td>
-</tr>
-<tr class="eval">
-<td colspan="3"><table style="width:100%"><tr><td style="width:48%"><div id="lscChart" style="height:360px"></div></td><td style="width:48%"><div id="eqChart" style="height:360px"></div></td></tr></table></td>
+ <td colspan="3"><table style="width:100%">
+ <tr>
+  <td style="width:50%"><div id="lsChart" style="height:360px"></div></td>
+  <td style="width:49%"><div id="fsChart" style="height:360px"></div></td>
+ </tr>
+ <tr>
+  <td><div id="lscChart" style="height:360px"></div></td>
+  <td><div id="eqChart" style="height:360px"></div></td>
+ </tr>
+</table></td>
 </tr>
 <tr class="title caps">
  <td colspan="3" class="left">${year} FLIGHT MAP<span id="mapToggle" class="toggle nophone" onclick="void golgotha.util.toggleExpand(this, 'map')">COLLAPSE</span></td>
