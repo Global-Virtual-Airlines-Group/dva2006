@@ -72,17 +72,6 @@ public class SetAssignment extends DAO {
 	/**
 	 * Assigns a Flight Assignment to a particular Pilot.
 	 * @param a the Assignment, with status and assignDate properties set
-	 * @param pilotID the Pilot's Database ID
-	 * @param db the Database to write to
-	 * @throws DAOException if a JDBC error occurs
-	 */
-	public void assign(AssignmentInfo a, int pilotID, String db) throws DAOException {
-		assign(a, 0, pilotID, db);
-	}
-	
-	/**
-	 * Assigns a Flight Assignment to a particular Pilot.
-	 * @param a the Assignment, with status and assignDate properties set
 	 * @param days the number of days until expiration, or 0 for indefinite
 	 * @param pilotID the Pilot's Database ID
 	 * @param db the Database to write to
