@@ -5,6 +5,7 @@ import java.io.*;
 import java.util.zip.*;
 
 import org.apache.logging.log4j.*;
+import org.deltava.util.StringUtils;
 
 import junit.framework.TestCase;
 
@@ -58,14 +59,14 @@ public class TestACARSArchive extends TestCase {
 		assertNotNull(sha);
 
 		// Open the ZIP file
-		String zipXML = null; String zipSHA = null;
+		String zipXML = ""; String zipSHA = null;
 		try (ZipInputStream zis = new ZipInputStream(new ByteArrayInputStream(_zip))) {
 			assertNotNull(zis);
 			ZipEntry ze = zis.getNextEntry();
 			assertNotNull(ze);
 
 			// Load the data
-			while ((ze != null) && ((zipSHA == null) || (zipXML == null))) {
+			while ((ze != null) && ((zipSHA == null) || StringUtils.isEmpty(zipXML))) {
 				String name = ze.getName().toLowerCase();
 				byte[] buf = new byte[(int) ze.getSize()];
 				assertTrue(zis.read(buf, 0, buf.length) > 0);
@@ -81,8 +82,7 @@ public class TestACARSArchive extends TestCase {
 
 		assertNotNull(zipXML);
 		assertNotNull(zipSHA);
-		log.info("xml = " + xml.length() + ", zipXML = " + zipXML.length());
-		// assertEquals(xml.length(), zipXML.length());
+		log.info("xml = {}, zipXML = {}", Integer.valueOf(xml.length()), Integer.valueOf(zipXML.length()));
 
 		// Check the end
 		int x = 0;
