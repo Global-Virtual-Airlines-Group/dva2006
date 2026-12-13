@@ -28,8 +28,10 @@ public class TestECDSAKeys extends TestCase {
 		
 		KeyPair kp = kpgen.generateKeyPair();
 		assertNotNull(kp);
+		assertTrue(kp.getPublic() instanceof ECPublicKey);
 		ECPublicKey pubKey = (ECPublicKey) kp.getPublic();
 		assertNotNull(pubKey);
+		assertTrue(kp.getPrivate() instanceof ECPrivateKey);
 		ECPrivateKey pvtKey = (ECPrivateKey) kp.getPrivate();
 		assertNotNull(pvtKey);
 
