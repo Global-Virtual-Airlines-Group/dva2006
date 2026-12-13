@@ -21,7 +21,7 @@ import org.deltava.util.system.SystemData;
 /**
  * A Web Site Command to allow staff members to pre-approve non-standard flight routes.
  * @author Luke
- * @version 12.4
+ * @version 13.1
  * @since 2.1
  */
 
@@ -150,7 +150,7 @@ public class FlightPreapproveCommand extends AbstractCommand {
 			// Create the Flight Assignment
 			SetAssignment awdao = new SetAssignment(con);
 			awdao.write(info, ctx.getDB());
-			awdao.assign(info, info.getPilotID(), ctx.getDB());
+			awdao.assign(info, SystemData.getInt("users.purge.charter_purge", 7), info.getPilotID(), ctx.getDB());
 			awdao.write(creq);
 
 			// Write the Flight leg

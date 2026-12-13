@@ -16,11 +16,12 @@ import org.deltava.mail.*;
 import org.deltava.security.command.CharterRequestAccessControl;
 
 import org.deltava.util.EnumUtils;
+import org.deltava.util.system.SystemData;
 
 /**
  * A Web Site Command to dispose of Charter flight Requests. 
  * @author Luke
- * @version 12.4
+ * @version 13.1
  * @since 10.0
  */
 
@@ -99,7 +100,7 @@ public class CharterRequestDisposeCommand extends AbstractCommand {
 			
 				// Create the Flight Assignment
 				awdao.write(info, ctx.getDB());
-				awdao.assign(info, info.getPilotID(), ctx.getDB());
+				awdao.assign(info, SystemData.getInt("users.purge.charter_purge", 7), info.getPilotID(), ctx.getDB());
 			
 				// Write the Flight leg
 				fr.setDatabaseID(DatabaseID.ASSIGN, info.getID());

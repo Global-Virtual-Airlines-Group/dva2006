@@ -641,6 +641,7 @@
 			<max_hold_days type="Integer">7</max_hold_days>
 			<pad_hours type="Double">0.5</pad_hours>
 			<assign_purge type="Integer">14</assign_purge>
+			<charter_purge type="Integer">7</charter_purge>
 			<draft_purge type="Integer">30</draft_purge>
 			<review_delay type="Integer">32500</review_delay>
 

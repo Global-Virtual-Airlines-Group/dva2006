@@ -1,4 +1,4 @@
-// Copyright 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2024, 2025 Global Virtual Airlines Group. All Rights Reserved.
+// Copyright 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2024, 2025, 2026 Global Virtual Airlines Group. All Rights Reserved.
 package org.deltava.commands.assign;
 
 import java.util.*;
@@ -18,7 +18,7 @@ import org.deltava.util.system.SystemData;
 /**
  * A Web Site Command to pre-Approve a return flight charter when no schulede entry exists. 
  * @author Luke
- * @version 12.2
+ * @version 13.1
  * @since 5.2
  */
 
@@ -159,7 +159,7 @@ public class ReturnCharterCommand extends AbstractCommand {
 			// Create the Flight Assignment
 			SetAssignment awdao = new SetAssignment(con);
 			awdao.write(info, ctx.getDB());
-			awdao.assign(info, info.getPilotID(), ctx.getDB());
+			awdao.assign(info, SystemData.getInt("users.purge.charter_purge", 7), info.getPilotID(), ctx.getDB());
 			awdao.write(creq);
 			
 			// Write the Flight leg

@@ -1,4 +1,4 @@
-// Copyright 2012, 2016, 2017, 2020, 2021, 2023 Global Virtual Airlines Group. All Rights Reserved.
+// Copyright 2012, 2016, 2017, 2020, 2021, 2023, 2026 Global Virtual Airlines Group. All Rights Reserved.
 package org.deltava.commands.assign;
 
 import java.sql.Connection;
@@ -12,11 +12,12 @@ import org.deltava.commands.*;
 import org.deltava.dao.*;
 
 import org.deltava.util.*;
+import org.deltava.util.system.SystemData;
 
 /**
  * A Web Site Command to build multi-leg flight assignments.
  * @author Luke
- * @version 11.0
+ * @version 13.1
  * @since 4.1
  */
 
@@ -77,7 +78,7 @@ public class RouteAssignmentBuildCommand extends AbstractCommand {
 			// Write the assignment
 			SetAssignment awdao = new SetAssignment(con);
 			awdao.write(info, ctx.getDB());
-			awdao.assign(info, info.getPilotID(), ctx.getDB());
+			awdao.assign(info, SystemData.getInt("users.pirep.assign_purge", 14), info.getPilotID(), ctx.getDB());
 			
 			// Write the flight reports
 			SetFlightReport pwdao = new SetFlightReport(con);
