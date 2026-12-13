@@ -34,7 +34,6 @@
 	<classpathentry kind="lib" path="lib/deploy/commons-io-2.22.0.jar"/>
 	<classpathentry kind="lib" path="lib/deploy/commons-beanutils-1.11.0.jar"/>
 	<classpathentry kind="lib" path="lib/deploy/commons-codec-1.22.1.jar"/>
-	<classpathentry kind="lib" path="lib/deploy/json-20260814.jar"/>
 	<classpathentry kind="lib" path="lib/deploy/slf4j-api-2.0.18.jar"/>
 	<classpathentry kind="lib" path="lib/deploy/slf4j-simple-2.0.18.jar"/>
 	<classpathentry kind="lib" path="lib/deploy/golgotha_ipc-3.16.jar"/>
@@ -43,5 +42,6 @@
 	<classpathentry kind="lib" path="lib/deploy/mysql-connector-j-26.10.0.jar"/>
 	<classpathentry kind="lib" path="lib/deploy/jedis-8.1.0.jar"/>
 	<classpathentry kind="lib" path="lib/junit-4.13.2.jar"/>
+	<classpathentry kind="lib" path="lib/deploy/json-20261213.jar"/>
 	<classpathentry kind="output" path="bin"/>
 </classpath>
