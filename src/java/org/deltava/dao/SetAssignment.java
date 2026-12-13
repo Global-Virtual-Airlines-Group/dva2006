@@ -1,7 +1,9 @@
-// Copyright 2005, 2009, 2010, 2017, 2018, 2019, 2021, 2023 Global Virtual Airlines Group. All Rights Reserved.
+// Copyright 2005, 2009, 2010, 2017, 2018, 2019, 2021, 2023, 2026 Global Virtual Airlines Group. All Rights Reserved.
 package org.deltava.dao;
 
 import java.sql.*;
+import java.time.Instant;
+import java.time.ZonedDateTime;
 import java.util.*;
 
 import org.deltava.beans.assign.*;
@@ -10,7 +12,7 @@ import org.deltava.beans.flight.*;
 /**
  * A Data Access Object to create and update Flight Assignments.
  * @author Luke
- * @version 10.6
+ * @version 13.1
  * @since 1.0
  */
 
@@ -36,7 +38,7 @@ public class SetAssignment extends DAO {
 		// Build the SQL statement
 		StringBuilder sqlBuf = new StringBuilder("INSERT INTO ");
 		sqlBuf.append(formatDBName(db));
-		sqlBuf.append(".ASSIGNMENTS (STATUS, EVENT_ID, PILOT_ID, ASSIGNED_ON, EQTYPE, REPEATS, RANDOM, PURGEABLE) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+		sqlBuf.append(".ASSIGNMENTS (STATUS, EVENT_ID, PILOT_ID, ASSIGNED_ON, EQTYPE, REPEATS, RANDOM, PURGEABLE) VALUES (?,?,?,?,?,?,?,?,?)");
 
 		try {
 			startTransaction();
@@ -75,15 +77,31 @@ public class SetAssignment extends DAO {
 	 * @throws DAOException if a JDBC error occurs
 	 */
 	public void assign(AssignmentInfo a, int pilotID, String db) throws DAOException {
+		assign(a, 0, pilotID, db);
+	}
+	
+	/**
+	 * Assigns a Flight Assignment to a particular Pilot.
+	 * @param a the Assignment, with status and assignDate properties set
+	 * @param days the number of days until expiration, or 0 for indefinite
+	 * @param pilotID the Pilot's Database ID
+	 * @param db the Database to write to
+	 * @throws DAOException if a JDBC error occurs
+	 */
+	public void assign(AssignmentInfo a, int days, int pilotID, String db) throws DAOException {
+		
+		// Calulcate the expiration date
+		Instant expDate = (days < 1) ? null : ZonedDateTime.now().plusDays(days).toInstant();
 
 		// Build the SQL statement
 		StringBuilder sqlBuf = new StringBuilder("UPDATE ");
 		sqlBuf.append(formatDBName(db));
-		sqlBuf.append(".ASSIGNMENTS SET ASSIGNED_ON=NOW(), STATUS=?, PILOT_ID=? WHERE (ID=?)");
+		sqlBuf.append(".ASSIGNMENTS SET ASSIGNED_ON=NOW(), EXPIRES_ON=?, STATUS=?, PILOT_ID=? WHERE (ID=?)");
 		try (PreparedStatement ps = prepare(sqlBuf.toString())) {
-			ps.setInt(1, AssignmentStatus.RESERVED.ordinal());
-			ps.setInt(2, pilotID);
-			ps.setInt(3, a.getID());
+			ps.setTimestamp(1, createTimestamp(expDate));
+			ps.setInt(2, AssignmentStatus.RESERVED.ordinal());
+			ps.setInt(3, pilotID);
+			ps.setInt(4, a.getID());
 			executeUpdate(ps, 1);
 		} catch (SQLException se) {
 			throw new DAOException(se);
@@ -155,7 +173,7 @@ public class SetAssignment extends DAO {
 			startTransaction();
 
 			// Release the assignment
-			try (PreparedStatement ps = prepare("UPDATE ASSIGNMENTS SET PILOT_ID=0, STATUS=?, ASSIGNED_ON=NULL WHERE (ID=?)")) {
+			try (PreparedStatement ps = prepare("UPDATE ASSIGNMENTS SET PILOT_ID=0, STATUS=?, EXPIRES_ON=NULL, ASSIGNED_ON=NULL WHERE (ID=?)")) {
 				ps.setInt(1, AssignmentStatus.AVAILABLE.ordinal());
 				ps.setInt(2, a.getID());
 				executeUpdate(ps, 1);
@@ -229,7 +247,7 @@ public class SetAssignment extends DAO {
 	 * @throws DAOException if a JDBC error occurs
 	 */
 	public void write(CharterRequest req) throws DAOException {
-		try (PreparedStatement ps = prepareWithoutLimits("REPLACE INTO CHARTER_REQUESTS (ID, AUTHOR_ID, CREATED, AIRPORT_D, AIRPORT_A, AIRLINE, EQTYPE, DISPOSAL_ID, DISPOSED, STATUS, REMARKS) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")) {
+		try (PreparedStatement ps = prepareWithoutLimits("REPLACE INTO CHARTER_REQUESTS (ID, AUTHOR_ID, CREATED, AIRPORT_D, AIRPORT_A, AIRLINE, EQTYPE, DISPOSAL_ID, DISPOSED, STATUS, REMARKS) VALUES (?,?,?,?,?,?,?,?,?,?,?)")) {
 			ps.setInt(1, req.getID());
 			ps.setInt(2, req.getAuthorID());
 			ps.setTimestamp(3, createTimestamp(req.getCreatedOn()));
