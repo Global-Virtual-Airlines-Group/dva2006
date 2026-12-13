@@ -687,6 +687,17 @@
 		<tasks_by>DVA2570</tasks_by>
 	</users>
 	
+	<!-- AI Analysis -->
+	<ai>
+		<pirep>
+			<enabled type="Boolean">true</enabled>
+			<checkride_only type="Boolean">true</checkride_only>
+		</pirep>
+		<summary>
+			<enabled type="Boolean">true</enabled>
+		</summary>
+	</ai>
+
 	<!-- ACARS Server Properties -->
 	<acars>
 		<enabled type="Boolean">true</enabled>
