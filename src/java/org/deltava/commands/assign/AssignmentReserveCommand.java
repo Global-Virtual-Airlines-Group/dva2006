@@ -13,10 +13,12 @@ import org.deltava.dao.*;
 
 import org.deltava.security.command.AssignmentAccessControl;
 
+import org.deltava.util.system.SystemData;
+
 /**
  * A Web Site Command to reserve a Flight Assignment.
  * @author Luke
- * @version 12.4
+ * @version 13.1
  * @since 1.0
  */
 
@@ -59,7 +61,7 @@ public class AssignmentReserveCommand extends AbstractCommand {
 
 			// Update the assignment
 			SetAssignment wdao = new SetAssignment(con);
-			wdao.assign(assign, ctx.getUser().getID(), ctx.getDB());
+			wdao.assign(assign, SystemData.getInt("users.pirep.assign_purge", 14), ctx.getUser().getID(), ctx.getDB());
 
 			// Write the Flight Reports
 			SetFlightReport fwdao = new SetFlightReport(con);

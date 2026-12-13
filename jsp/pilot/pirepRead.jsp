@@ -144,7 +144,8 @@ table.form td.eliteStatus {
 <tr>
  <td class="label">Status</td>
  <td class="data bld"><span class="sec">${pirep.status}</span><c:if test="${!empty disposedBy}"> - by ${disposedBy.name}</c:if><c:if test="${!empty pirep.disposedOn}"> on <fmt:date date="${pirep.disposedOn}" /></c:if> 
-<c:if test="${fn:AssignID(pirep) > 0}">&nbsp;<span class="ter bld">FLIGHT ASSIGNMENT</span></c:if>
+<c:if test="${fn:AssignID(pirep) > 0}">&nbsp;<span class="ter bld">FLIGHT ASSIGNMENT</span>
+<c:if test="${fn:isDraft(pirep) && (!empty assignmentInfo.expirationDate)}">&nbsp;<span class="warn small bld">EXPIRES ON <fmt:date date="${assignmentInfo.expirationDate}" fmt="D" /></span></c:if></c:if>
 <content:authUser anonymous="false">
 <c:if test="${fn:isDraft(pirep)}"> - <el:cmd url="routeplot" link="${pirep}">Plot Route</el:cmd>
 <c:if test="${!empty pirep.route && (empty sbPackage.flightPlans)}"> - <a href="draftplan.ws?id=${pirep.hexID}" rel="nofollow">Download Flight Plan</a></c:if>
