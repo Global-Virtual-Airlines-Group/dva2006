@@ -23,7 +23,7 @@ import org.deltava.util.system.SystemData;
 /**
  * A Web Site Command to display a Year in Review page. 
  * @author Luke
- * @version 13.0
+ * @version 13.1
  * @since 12.4
  */
 
@@ -119,7 +119,7 @@ public class YearlyReviewCommand extends AbstractTestHistoryCommand {
 			// Calculate AI summary
 			GetAISummary sdao = new GetAISummary(con);
 			AISummary s = sdao.getYearlyReview(p.getID(), year);
-			if ((s == null) && SystemData.has("security.key.claude")) {
+			if ((s == null) && SystemData.getBoolean("ai.summary.enabled")) {
 				GetSystemData ptdao = new GetSystemData(con);
 				Prompt pr = ptdao.getPrompt("YEARLYREVIEW", ctx.getDB());
 				

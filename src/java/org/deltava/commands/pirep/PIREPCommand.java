@@ -786,18 +786,19 @@ public class PIREPCommand extends AbstractFormCommand {
 					}
 					
 					// Check for AI analysis
-					if (ac.getCanViewScore() && !pkg.getData().isEmpty() && SystemData.has("security.key.claude") && (afr instanceof ACARSFlightReport afr2)) {
+					if (ac.getCanViewScore() && !pkg.getData().isEmpty() && SystemData.getBoolean("ai.pirep.enabled") && (afr instanceof ACARSFlightReport afr2)) {
 						FlightAnalysis fa = dao.getAnalysis(fr.getID());
+						boolean doAnalysis = !SystemData.getBoolean("ai.pirep.checkride_only") || ctx.isUserInRole("Developer");
 						
 						// Load if not present
-						if (fa == null) {
+						if ((fa == null) && (afr.hasAttribute(Attribute.CHECKRIDE) || doAnalysis)) {
 							GetSystemData ptdao = new GetSystemData(con);
 							Prompt pr = ptdao.getPrompt("FLIGHTSUMMARY", ctx.getDB());
 							
 							try {
 								GetAIAnalysis aidao = new GetAIAnalysis(pkg);
 								aidao.setConnectTimeout(2750);
-								aidao.setReadTimeout(45500);
+								aidao.setReadTimeout(47500);
 								aidao.setPrompt(pr);
 								fa = aidao.execute();
 							} catch (DAOException de) {
