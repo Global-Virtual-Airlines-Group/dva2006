@@ -38,7 +38,7 @@ public class SetAssignment extends DAO {
 		// Build the SQL statement
 		StringBuilder sqlBuf = new StringBuilder("INSERT INTO ");
 		sqlBuf.append(formatDBName(db));
-		sqlBuf.append(".ASSIGNMENTS (STATUS, EVENT_ID, PILOT_ID, ASSIGNED_ON, EQTYPE, REPEATS, RANDOM, PURGEABLE) VALUES (?,?,?,?,?,?,?,?,?)");
+		sqlBuf.append(".ASSIGNMENTS (STATUS, EVENT_ID, PILOT_ID, ASSIGNED_ON, EQTYPE, REPEATS, RANDOM, PURGEABLE) VALUES (?,?,?,?,?,?,?,?)");
 
 		try {
 			startTransaction();
