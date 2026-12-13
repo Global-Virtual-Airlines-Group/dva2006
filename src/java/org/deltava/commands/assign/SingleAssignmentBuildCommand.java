@@ -1,4 +1,4 @@
-// Copyright 2008, 2009, 2010, 2016, 2017, 2021, 2023 Global Virtual Airlines Group. All Rights Reserved.
+// Copyright 2008, 2009, 2010, 2016, 2017, 2021, 2023, 2026 Global Virtual Airlines Group. All Rights Reserved.
 package org.deltava.commands.assign;
 
 import java.time.Instant;
@@ -9,12 +9,13 @@ import org.deltava.beans.flight.*;
 
 import org.deltava.commands.*;
 import org.deltava.dao.*;
+import org.deltava.util.system.SystemData;
 
 /**
  * A Web Site Command to build a flight assignment that consists of a single leg selected at random from the last
  * Airport the Pilot completed a flight to in the selected aircraft.
  * @author Luke
- * @version 11.0
+ * @version 13.1
  * @since 2.2
  */
 
@@ -55,7 +56,7 @@ public class SingleAssignmentBuildCommand extends AbstractCommand {
 			// Create the Flight Assignment
 			SetAssignment awdao = new SetAssignment(con);
 			awdao.write(info, ctx.getDB());
-			awdao.assign(info, info.getPilotID(), ctx.getDB());
+			awdao.assign(info, SystemData.getInt("users.pirep.assign_purge", 14), info.getPilotID(), ctx.getDB());
 
 			// Write the PIREPs to the database
 			ctx.setAttribute("pirepsWritten", Boolean.TRUE, REQUEST);

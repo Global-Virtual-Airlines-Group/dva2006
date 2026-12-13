@@ -86,7 +86,7 @@ table.form td.eliteStatus, .button {
  <td colspan="2" class="data"><fmt:int value="${eliteTotals.legs}" className="pri bld" /> flight legs, <span class="sec bld"><fmt:int value="${eliteTotals.distance}" />&nbsp;${eliteDistance}</span>, <span class="bld"><fmt:int value="${eliteTotals.points}" />&nbsp;${elitePoints}</span></td>
 </tr>
 <tr class="elite">
- <td class="label eliteStatus">${year} Results</td>
+ <td class="label eliteStatus top">${year} Results</td>
  <td colspan="2" class="data"><c:forEach var="upd" items="${eliteLog}" varStatus="updStatus">
 <fmt:date date="${upd.effectiveOn}" fmt="d"  className="bld" />&nbsp;
 <c:choose>
@@ -103,10 +103,19 @@ table.form td.eliteStatus, .button {
  <td colspan="3">FLIGHT EVALUATIONS<span id="evalToggle" class="toggle nophone" onclick="void golgotha.util.toggleExpand(this, 'eval')">COLLAPSE</span></td>
 </tr>
 <tr class="eval">
- <td colspan="3"><table style="width:100%"><tr><td style="width:48%"><div id="lsChart" style="height:360px"></div></td><td style="width:48%"><div id="fsChart" style="height:360px"></div></td></tr></table></td>
+ <td colspan="3"><table style="width:100%">
+ <tr>
+  <td style="width:50%"><div id="lsChart" style="height:360px"></div></td>
+  <td style="width:49%"><div id="fsChart" style="height:360px"></div></td>
+ </tr>
+ <tr>
+  <td><div id="lscChart" style="height:360px"></div></td>
+  <td><div id="eqChart" style="height:360px"></div></td>
+ </tr>
+</table></td>
 </tr>
 <tr class="eval">
-<td colspan="3"><table style="width:100%"><tr><td style="width:48%"><div id="lscChart" style="height:360px"></div></td><td style="width:48%"><div id="eqChart" style="height:360px"></div></td></tr></table></td>
+<td colspan="3"><table style="width:100%"></table></td>
 </tr>
 <tr class="title caps">
  <td colspan="3" class="left">${year} FLIGHT MAP<span id="mapToggle" class="toggle nophone" onclick="void golgotha.util.toggleExpand(this, 'map')">COLLAPSE</span></td>
@@ -165,7 +174,9 @@ golgotha.local.loadTracks = function(id, yr) {
 			data.addColumn({type:'string',role:'style'});
 			data.addColumn({type:'string',role:'tooltip'});
 			data.addRows(js.landingScores);
-			chart.draw(data,golgotha.charts.buildOptions({title:'Landing Scores',legend:{position:'none'}}));
+			const opts = golgotha.charts.buildOptions({title:'Landing Scores',legend:{position:'none'}});
+			opts.vAxis.minValue = 0;
+			chart.draw(data,opts);
 
 			// Plot Flight Score chart
 			chart = new google.visualization.PieChart(document.getElementById('fsChart'));

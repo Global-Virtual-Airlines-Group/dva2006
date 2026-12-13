@@ -1,4 +1,4 @@
-// Copyright 2004, 2005, 2008, 2009, 2010, 2016, 2017, 2018, 2023 Global Virtual Airlines Group. All Rights Reserved.
+// Copyright 2004, 2005, 2008, 2009, 2010, 2016, 2017, 2018, 2023, 2026 Global Virtual Airlines Group. All Rights Reserved.
 package org.deltava.beans.assign;
 
 import java.util.*;
@@ -11,7 +11,7 @@ import org.deltava.beans.schedule.RoutePair;
 /**
  * A class to store Flight Assignments.
  * @author Luke
- * @version 11.0
+ * @version 13.1
  * @since 1.0
  */
 
@@ -20,10 +20,11 @@ public class AssignmentInfo extends DatabaseBean implements ViewEntry {
     private final String _eqType;
     private int _pilotID;
     private int _eventID;
-    private AssignmentStatus _status;
+    private AssignmentStatus _status = AssignmentStatus.AVAILABLE;
     
     private Instant _assignedOn;
     private Instant _completedOn;
+    private Instant _expiresOn;
     
     private boolean _random;
     private boolean _repeating;
@@ -111,6 +112,15 @@ public class AssignmentInfo extends DatabaseBean implements ViewEntry {
      */
     public Instant getCompletionDate() {
         return _completedOn;
+    }
+    
+    /**
+     * Returns the date/time this Assignment will expire on.
+     * @return a date/time, or null if indefinite
+     * @see AssignmentInfo#setExpirationDate(Instant)
+     */
+    public Instant getExpirationDate() {
+    	return _expiresOn;
     }
     
     /**
@@ -252,24 +262,23 @@ public class AssignmentInfo extends DatabaseBean implements ViewEntry {
     }
     
     /**
-     * Removes an unflown leg from this assignment.
+     * Updates the date/time this Assignment will expire.
+     * @param dt the date/time of expiration, or null if indefinite
+     * @see AssignmentInfo#getExpirationDate()
+     */
+    public void setExpirationDate(Instant dt) {
+    	_expiresOn = dt;
+    }
+    
+    /**
+     * Removes an unflown leg from this assignment. This will remove the first unflown flight leg that matches the airport pair. 
      * @param rp the RoutePair to remove
      */
 	public void remove(RoutePair rp) {
-    	FlightReport dfr = null;
-    	for (Iterator<FlightReport> i = _flights.iterator(); i.hasNext(); ) {
-    		FlightReport fr = i.next();
-    		if ((fr.getStatus() == FlightStatus.DRAFT) && fr.matches(rp)) {
-    			dfr = fr;
-    			i.remove();
-    		}
-    	}
-    	
-    	for (Iterator<AssignmentLeg> i = _assignments.iterator(); (dfr != null) && i.hasNext(); ) {
-    		AssignmentLeg al = i.next();
-    		if (al.matches(dfr) && al.equals(dfr))
-    			i.remove();
-    	}
+		FlightReport dfr = _flights.stream().filter(fr -> (fr.getStatus() == FlightStatus.DRAFT) && fr.matches(rp)).findFirst().orElse(null);
+		if (dfr == null) return;
+		_flights.remove(dfr);
+    	_assignments.removeIf(al -> al.matches(dfr) && al.equals(dfr));
     }
 
     @Override

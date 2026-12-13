@@ -320,7 +320,7 @@
 			<url>https://www.notams.faa.gov/dinsQueryWeb/advancedNotamMapAction.do?queryType=pacificTracks&amp;actionType=advancedNOTAMFunctions</url>
 		</pacot>
 		<mapbox>
-			<v3 type="Integer">33</v3>
+			<v3 type="Integer">36</v3>
 		</mapbox>
 	</config>
 
@@ -664,6 +664,7 @@
 			<pad_hours type="Double">0.5</pad_hours>
 			<draft_purge type="Integer">30</draft_purge>
 			<assign_purge type="Integer">14</assign_purge>
+			<charter_purge type="Integer">7</charter_purge>
 			<acars_only type="Boolean">false</acars_only>
 			<review_delay type="Integer">5500</review_delay>
 

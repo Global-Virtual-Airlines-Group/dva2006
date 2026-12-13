@@ -1,4 +1,4 @@
-// Copyright 2005, 2006, 2008, 2009, 2016, 2017, 2020, 2021, 2023 Global Virtual Airlines Group. All Rights Reserved.
+// Copyright 2005, 2006, 2008, 2009, 2016, 2017, 2020, 2021, 2023, 2026 Global Virtual Airlines Group. All Rights Reserved.
 package org.deltava.commands.assign;
 
 import java.time.Instant;
@@ -10,11 +10,12 @@ import org.deltava.beans.flight.*;
 
 import org.deltava.commands.*;
 import org.deltava.dao.*;
+import org.deltava.util.system.SystemData;
 
 /**
  * A Web Site Command to save a Flight Assignment.
  * @author Luke
- * @version 10.6
+ * @version 13.1
  * @since 1.0
  */
 
@@ -61,7 +62,7 @@ public class AssignmentSaveCommand extends AbstractCommand {
 			if ((info.getStatus() == AssignmentStatus.RESERVED) && (info.getPilotID() != 0)) {
 				Instant now = Instant.now();
 				info.setAssignDate(now);
-				awdao.assign(info, info.getPilotID(), ctx.getDB());
+				awdao.assign(info, SystemData.getInt("users.pirep.assign_purge", 14), info.getPilotID(), ctx.getDB());
 
 				// Write the PIREPs to the database
 				ctx.setAttribute("pirepsWritten", Boolean.TRUE, REQUEST);

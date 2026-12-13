@@ -1,4 +1,4 @@
-// Copyright 2005, 2006, 2009, 2011, 2016, 2017, 2018, 2019 Global Virtual Airlines Group. All Rights Reserved.
+// Copyright 2005, 2006, 2009, 2011, 2016, 2017, 2018, 2019, 2026 Global Virtual Airlines Group. All Rights Reserved.
 package org.deltava.dao;
 
 import java.util.*;
@@ -10,10 +10,9 @@ import org.deltava.util.CollectionUtils;
 import org.deltava.util.system.SystemData;
 
 /**
- * A Data Access Object to load Flight Assignments. All calls in this DAO will populate the legs for any returned Flight
- * Assignments, but will <i>not </i> populate any Flight Reports.
+ * A Data Access Object to load Flight Assignments. All calls in this DAO will populate the legs for any returned Flight Assignments, but will <i>not </i> populate any Flight Reports.
  * @author Luke
- * @version 9.0
+ * @version 13.1
  * @since 1.0
  */
 
@@ -219,9 +218,10 @@ public class GetAssignment extends DAO {
 				info.setEventID(rs.getInt(4));
 				info.setAssignDate(toInstant(rs.getTimestamp(6)));
 				info.setCompletionDate(toInstant(rs.getTimestamp(7)));
-				info.setRepeating(rs.getBoolean(8));
-				info.setRandom(rs.getBoolean(9));
-				info.setPurgeable(rs.getBoolean(10));
+				info.setExpirationDate(toInstant(rs.getTimestamp(8)));
+				info.setRepeating(rs.getBoolean(9));
+				info.setRandom(rs.getBoolean(10));
+				info.setPurgeable(rs.getBoolean(11));
 				results.add(info);
 			}
 		}
