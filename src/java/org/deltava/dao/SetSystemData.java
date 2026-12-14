@@ -52,6 +52,23 @@ public class SetSystemData extends DAO {
 			throw new DAOException(se);
 		}
 	}
+	
+	/**
+	 * Writes an LLM prompt to the database.
+	 * @param p the Prompt
+	 * @throws DAOException if a JDBC error occurs
+	 */
+	public void write(Prompt p) throws DAOException {
+		try (PreparedStatement ps = prepareWithoutLimits("REPLACE INTO SYS_PROMPTS VALUES (?,?,?,?)")) {
+			ps.setString(1, p.getID());
+			ps.setString(2, p.getDescription());
+			ps.setString(3, p.getSystem());
+			ps.setString(4, p.getUser());
+			executeUpdate(ps, 1);
+		} catch (SQLException se) {
+			throw new DAOException(se);
+		}
+	}
 
 	/**
 	 * Logs the execution time of a Scheduled Task.
