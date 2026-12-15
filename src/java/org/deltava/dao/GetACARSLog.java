@@ -175,7 +175,9 @@ public class GetACARSLog extends GetACARSData {
 	 * @throws DAOException if a JDBC error occured
 	 */
 	public Collection<SDKUsage> getSDKs() throws DAOException {
-		try (PreparedStatement ps = prepare("SELECT DISTINCT SDK, COUNT(*) AS CNT FROM ACARS_PIREPS GROUP BY SDK ORDER BY CNT DESC")) {
+		try (PreparedStatement ps = prepare("SELECT IFNULL(IF(LENGTH(SDK)<2,?,SDK),?) AS SDKNAME, COUNT(*) AS CNT FROM ACARS_PIREPS GROUP BY SDKNAME ORDER BY SDKNAME")) {
+			ps.setString(1, "Generic");
+			ps.setString(2, "Generic");
 			Collection<SDKUsage> results = new ArrayList<SDKUsage>();
 			try (ResultSet rs = ps.executeQuery()) {
 				while (rs.next()) 
