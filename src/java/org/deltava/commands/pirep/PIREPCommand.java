@@ -448,6 +448,12 @@ public class PIREPCommand extends AbstractFormCommand {
 				AssignmentAccessControl aac = new AssignmentAccessControl(ctx, assign);
 				aac.validate();
 				
+				// Calculate expiration time
+				if (assign.getExpirationDate() != null) {
+					Duration d = Duration.between(Instant.now(), assign.getExpirationDate());
+					ctx.setAttribute("assignmentExpiration", Long.valueOf(d.toDays()), REQUEST);
+				}
+				
 				// Save access and assignment
 				ctx.setAttribute("assignmentInfo", assign, REQUEST);
 				ctx.setAttribute("assignAccess", aac, REQUEST);
