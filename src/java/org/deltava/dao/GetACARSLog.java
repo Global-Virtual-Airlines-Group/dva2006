@@ -1,4 +1,4 @@
-// Copyright 2005, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2016, 2019, 2020, 2021, 2024 Global Virtual Airlines Group. All Rights Reserved.
+// Copyright 2005, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2016, 2019, 2020, 2021, 2024, 2026 Global Virtual Airlines Group. All Rights Reserved.
 package org.deltava.dao;
 
 import java.sql.*;
@@ -6,13 +6,14 @@ import java.util.*;
 
 import org.deltava.beans.Simulator;
 import org.deltava.beans.acars.*;
+import org.deltava.beans.stats.SDKUsage;
 
 import org.deltava.util.system.SystemData;
 
 /**
  * A Data Access Object to load ACARS log data.
  * @author Luke
- * @version 11.2
+ * @version 13.1
  * @since 1.0
  */
 
@@ -169,16 +170,16 @@ public class GetACARSLog extends GetACARSData {
 	}
 	
 	/**
-	 * Returns a list of Aircraft SDKs used for ACARS Flight Reports.
+	 * Returns a list of Aircraft SDKs used for ACARS Flight Reports, sorted by popularity.
 	 * @return a Collection of SDK names
 	 * @throws DAOException if a JDBC error occured
 	 */
-	public Collection<String> getSDKs() throws DAOException {
+	public Collection<SDKUsage> getSDKs() throws DAOException {
 		try (PreparedStatement ps = prepare("SELECT DISTINCT SDK, COUNT(*) AS CNT FROM ACARS_PIREPS GROUP BY SDK ORDER BY CNT DESC")) {
-			Collection<String> results = new LinkedHashSet<String>();
+			Collection<SDKUsage> results = new ArrayList<SDKUsage>();
 			try (ResultSet rs = ps.executeQuery()) {
-				while (rs.next())
-					results.add(rs.getString(1));
+				while (rs.next()) 
+					results.add(new SDKUsage(rs.getString(1), rs.getInt(2)));
 			}
 			
 			return results;
