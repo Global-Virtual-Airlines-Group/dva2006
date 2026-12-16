@@ -5,12 +5,13 @@ import java.sql.*;
 import java.util.*;
 
 import org.deltava.beans.*;
+import org.deltava.beans.stats.AdminStats;
 import org.deltava.util.system.SystemData;
 
 /**
  * A Data Access Object to read the audit log for an object.
  * @author Luke
- * @version 12.5
+ * @version 13.1
  * @since 7.4
  */
 
@@ -98,14 +99,18 @@ public class GetAuditLog extends DAO {
 	 * @return a Map of Integer counts, keyed by User ID
 	 * @throws DAOException if a JDBC error occurs
 	 */
-	public Map<Integer, Integer> getAdminStats(int daysBack) throws DAOException {
-		try (PreparedStatement ps = prepareWithoutLimits("SELECT AUTHOR_ID, COUNT(*) FROM ADMIN_LOG WHERE (CREATED > DATE_SUB(NOW(), INTERVAL ? DAY)) GROUP BY AUTHOR_ID")) {
+	public Collection<AdminStats> getAdminStats(int daysBack) throws DAOException {
+		try (PreparedStatement ps = prepareWithoutLimits("SELECT AUTHOR_ID, COUNT(*) AS CNT, MAX(CREATED), COUNT(DISTINCT DATE(CREATED)) AS DAYS FROM ADMIN_LOG WHERE (CREATED > DATE_SUB(NOW(), INTERVAL ? DAY)) GROUP BY AUTHOR_ID")) {
 			ps.setInt(1, daysBack);
 			
-			Map<Integer, Integer> results = new HashMap<Integer, Integer>();
+			Collection<AdminStats> results = new ArrayList<AdminStats>();
 			try (ResultSet rs = ps.executeQuery()) {
-				while (rs.next())
-					results.put(Integer.valueOf(rs.getInt(1)), Integer.valueOf(rs.getInt(2)));
+				while (rs.next()) {
+					AdminStats st = new AdminStats(rs.getInt(1), rs.getInt(2));
+					st.setLastAction(toInstant(rs.getTimestamp(3)));
+					st.setDays(rs.getInt(4));
+					results.add(st);
+				}
 			}
 			
 			return results;

@@ -6,6 +6,7 @@ import java.sql.Connection;
 import java.util.stream.Collectors;
 
 import org.deltava.beans.*;
+import org.deltava.beans.stats.AdminStats;
 import org.deltava.beans.system.IPBlock;
 
 import org.deltava.comparators.*;
@@ -16,7 +17,7 @@ import org.deltava.util.*;
 /**
  * A Web Site Command to view Administrative Log Entries. 
  * @author Luke
- * @version 12.5
+ * @version 13.1
  * @since 12.5
  */
 
@@ -59,13 +60,14 @@ public class AdminLogCommand extends AbstractViewCommand {
 			ctx.setAttribute("authors", CollectionUtils.createMap(CollectionUtils.sort(users, new PilotComparator(PersonComparator.FIRSTNAME)), Pilot::getID), REQUEST);
 			
 			// Get statistics
-			Map<Integer,Integer> stats = dao.getAdminStats(dayCount);
-			users.stream().map(Pilot::getID).forEach(id -> stats.putIfAbsent(id, Integer.valueOf(0)));
+			Collection<AdminStats> stats = dao.getAdminStats(dayCount);
+			Map<Integer,AdminStats> statMap = CollectionUtils.createMap(stats, AuthoredBean::getAuthorID); 
+			users.stream().map(Pilot::getID).forEach(id -> statMap.putIfAbsent(id, new AdminStats(id.intValue(), 0)));
 			
 			// Save request attributes
 			ctx.setAttribute("days", Integer.valueOf(dayCount), REQUEST);
 			ctx.setAttribute("ip", ipInfo, REQUEST);
-			ctx.setAttribute("stats", stats, REQUEST);
+			ctx.setAttribute("stats", statMap, REQUEST);
 		} catch (DAOException de) {
 			throw new CommandException(de);
 		} finally {
