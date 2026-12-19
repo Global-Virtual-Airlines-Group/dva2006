@@ -667,7 +667,7 @@
 	<!-- AI Analysis -->
 	<ai>
 		<pirep>
-			<enabled type="Boolean">true</enabled>
+			<enabled type="Boolean">false</enabled>
 			<checkride_only type="Boolean">true</checkride_only>
 		</pirep>
 		<summary>
