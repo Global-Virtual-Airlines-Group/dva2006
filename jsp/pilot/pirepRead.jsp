@@ -97,6 +97,7 @@ table.form td.eliteStatus {
 <content:page>
 <%@ include file="/jsp/main/header.jspf" %> 
 <%@ include file="/jsp/main/sideMenu.jspf" %>
+<content:sysdata var="summaryEnabled" name="ai.pirep.enabled" />
 
 <!-- Main Body Frame -->
 <content:region id="main">
@@ -589,7 +590,9 @@ ${ap.name} (<el:cmd url="airportinfo" linkID="${ap.IATA}"><fmt:airport airport="
 <c:if test="${access.canCalculateLoad}">
 &nbsp;<el:cmdbutton url="calclf" link="${pirep}" label="CALCULATE PASSENGER LOAD" /></c:if>
 <content:filter roles="PIREP,HR,Developer,Operations">
-<c:if test="${isACARS}"><span class="nophone">&nbsp;<el:button label="RUNWAY CHOICES" key="R" onClick="void golgotha.local.showRunwayChoices()" /></span> <el:cmdbutton url="gaterecalc" link="${pirep}" label="LOAD GATES" /></c:if>
+<c:if test="${isACARS}"><span class="nophone">&nbsp;<el:button label="RUNWAY CHOICES" key="R" onClick="void golgotha.local.showRunwayChoices()" />
+&nbsp;<el:cmdbutton url="gaterecalc" link="${pirep}" label="LOAD GATES" />
+<c:if test="${summaryEnabled && (empty pirep.analysis)}">&nbsp;<el:cmdbutton url="pirepanalysis" link="${pirep}" post="true" label="ANALYZE FLIGHT" /></c:if></span></c:if>
 </content:filter>
 <c:if test="${fn:isDraft(pirep) && (!empty assignmentInfo) && assignAccess.canRelease}">
 &nbsp;<el:cmdbutton url="assignrelease" link="${assignmentInfo}" label="RELEASE ASSIGNMENT" /></c:if>

@@ -1350,6 +1350,12 @@
 		<roles>Pilot</roles>
 	</command>
 
+	<command id="pirepanalysis">
+		<name>Flight Report Analysis</name>
+		<class>org.deltava.commands.pirep.FlightAnalysisCommand</class>
+		<roles>PIREP,Operations,HR</roles>
+	</command>
+
 	<command id="updrwy">
 		<name>PIREP Update Runway</name>	
 		<class>org.deltava.commands.pirep.UpdateRunwayCommand</class>
