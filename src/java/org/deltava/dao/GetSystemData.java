@@ -5,6 +5,8 @@ import java.util.*;
 import java.sql.*;
 
 import org.deltava.beans.stats.*;
+import org.deltava.beans.system.Prompt;
+
 import org.deltava.taskman.TaskLastRun;
 
 import org.deltava.util.cache.*;
@@ -42,6 +44,57 @@ public class GetSystemData extends DAO {
 		}
 	}
 
+	/**
+	 * Loads an LLM Prompt from the database.
+	 * @param id the prompt ID
+	 * @param db the database name
+	 * @return a Prompt, or null if not found
+	 * @throws DAOException if a JDBC error occurs
+	 */
+	public Prompt getPrompt(String id, String db) throws DAOException {
+		String dbName = formatDBName(db);
+		try (PreparedStatement ps = prepareWithoutLimits("SELECT * FROM " + dbName + ".SYS_PROMPTS WHERE (NAME=?) LIMIT 1")) {
+			ps.setString(1, id);
+			try (ResultSet rs = ps.executeQuery()) {
+				if (rs.next()) {
+					Prompt p = new Prompt(id);
+					p.setDescription(rs.getString(2));
+					p.setSystem(rs.getString(3));
+					p.setUser(rs.getString(4));
+					return p;
+				}
+			}
+			
+			return null;
+		} catch (SQLException se) {
+			throw new DAOException(se);
+		}
+	}
+	
+	/**
+	 * Loads all LLM Prompts from the database.
+	 * @return a Collection of Prompts
+	 * @throws DAOException if a JDBC error occurs
+	 */
+	public Collection<Prompt> getPrompts() throws DAOException {
+		try (PreparedStatement ps = prepare("SELECT * FROM SYS_PROMPTS")) {
+			Collection<Prompt> results = new ArrayList<Prompt>();
+			try (ResultSet rs = ps.executeQuery()) {
+				while (rs.next()) {
+					Prompt p = new Prompt(rs.getString(1));
+					p.setDescription(rs.getString(2));
+					p.setSystem(rs.getString(3));
+					p.setUser(rs.getString(4));
+					results.add(p);
+				}
+			}
+			
+			return results;
+		} catch (SQLException se) {
+			throw new DAOException(se);
+		}
+	}
+	
 	/**
 	 * Returns HTTP server statistics.
 	 * @param orderBy the column to sort by

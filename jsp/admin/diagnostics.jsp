@@ -10,6 +10,8 @@
 <html lang="en">
 <content:sysdata var="acarsEnabled" name="acars.enabled" />
 <content:sysdata var="discordEnabled" name="discord.bot" />
+<content:sysdata var="summaryEnabled" name="ai.pirep.enabled" />
+<content:sysdata var="crSummaryEnabled" name="ai.pirep.checkride_only" />
 <head>
 <title><content:airline /> System Diagnostics</title>
 <content:css name="main" />
@@ -129,6 +131,10 @@ Free Memory: <fmt:int value="${freeMemory}" /> bytes</td>
  <td class="data"><span class="pri bld">BOT ENABLED</span> - <span class="bld ${discordOK ? 'ter' : 'error'}">${discordOK ? 'OPERATIONAL' : 'NOT INITIALIZED'}</span></td>
 </tr>
 </c:if>
+<tr>
+ <td class="label">AI Flight Analysis</td>
+ <td class="data bld"><c:choose><c:when test="${summaryEnabled}"><span class="ter">ENABLED</span></c:when><c:when test="${crSummaryEnabled}"><span class="sec">CHECK RIDES ONLY</span></c:when><c:otherwise>DISABLED</c:otherwise></c:choose></td>
+</tr>
 <c:if test="${!empty buildDataCore && !empty buildDataJSP}">
 <tr>
  <td class="label top">Build Information</td>

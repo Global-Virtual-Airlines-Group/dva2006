@@ -27,19 +27,34 @@
 
 <!-- Main Body Frame -->
 <content:region id="main">
-<view:table cmd="adminlog">
+<el:table className="view">
 <tr class="title caps">
  <td class="left" colspan="5">ACTIVITY LOG STATISTICS - <fmt:int value="${days}" /> DAYS</td>
 </tr>
+
+<!-- Table Legend Bar -->
+<tr class="title caps">
+ <td style="width:30%">STAFF MEMBER</td>
+ <td style="width:30%">RANK</td>
+ <td style="width:10%">ACTIONS</td>
+ <td style="width:5%">DAYS</td>
+ <td>LAST ACTION</td>
+</tr>
+
 <c:forEach var="author" items="${authors.values()}">
+<c:set var="stat" value="${stats[author.ID]}" scope="page" />
 <tr>
- <td colspan="2" class="pri bld"><el:cmd url="pilot" link="${author}">${author.name}</el:cmd></td>
- <td colspan="2" class="bld">${author.rank.name}, ${author.equipmentType}</td>
- <td class="sec bld right"><fmt:int value="${stats[author.ID]}" /> actions</td>
+ <td class="pri bld"><el:cmd url="pilot" link="${author}">${author.name}</el:cmd></td>
+ <td class="small">${author.rank.name}, ${author.equipmentType}</td>
+ <td class="pri bld"><fmt:int value="${stat.useCount}" /></td>
+ <td class="bld"><fmt:int value="${stat.days}" /></td>
+ <td class="sec bld right"><fmt:date date="${stat.lastAction}" default="-" t="HH:mm" /></td>
 </tr>
 </c:forEach>
+</el:table>
 
 <!-- Table Header Bar -->
+<view:table cmd="adminlog">
 <tr class="title caps">
  <td class="left" colspan="5">ACTIVITY LOG ENTRIES</td>
 </tr>

@@ -97,6 +97,7 @@ table.form td.eliteStatus {
 <content:page>
 <%@ include file="/jsp/main/header.jspf" %> 
 <%@ include file="/jsp/main/sideMenu.jspf" %>
+<content:sysdata var="summaryEnabled" name="ai.pirep.enabled" />
 
 <!-- Main Body Frame -->
 <content:region id="main">
@@ -145,7 +146,7 @@ table.form td.eliteStatus {
  <td class="label">Status</td>
  <td class="data bld"><span class="sec">${pirep.status}</span><c:if test="${!empty disposedBy}"> - by ${disposedBy.name}</c:if><c:if test="${!empty pirep.disposedOn}"> on <fmt:date date="${pirep.disposedOn}" /></c:if> 
 <c:if test="${fn:AssignID(pirep) > 0}">&nbsp;<span class="ter bld">FLIGHT ASSIGNMENT</span>
-<c:if test="${fn:isDraft(pirep) && (!empty assignmentInfo.expirationDate)}">&nbsp;<span class="warn small bld">EXPIRES ON <fmt:date date="${assignmentInfo.expirationDate}" fmt="D" /></span></c:if></c:if>
+<c:if test="${fn:isDraft(pirep) && (!empty assignmentInfo.expirationDate && (assignmentExpiration < 3))}">&nbsp;<span class="warn small bld">EXPIRES ON <fmt:date date="${assignmentInfo.expirationDate}" fmt="D" /></span></c:if></c:if>
 <content:authUser anonymous="false">
 <c:if test="${fn:isDraft(pirep)}"> - <el:cmd url="routeplot" link="${pirep}">Plot Route</el:cmd>
 <c:if test="${!empty pirep.route && (empty sbPackage.flightPlans)}"> - <a href="draftplan.ws?id=${pirep.hexID}" rel="nofollow">Download Flight Plan</a></c:if>
@@ -589,7 +590,9 @@ ${ap.name} (<el:cmd url="airportinfo" linkID="${ap.IATA}"><fmt:airport airport="
 <c:if test="${access.canCalculateLoad}">
 &nbsp;<el:cmdbutton url="calclf" link="${pirep}" label="CALCULATE PASSENGER LOAD" /></c:if>
 <content:filter roles="PIREP,HR,Developer,Operations">
-<c:if test="${isACARS}"><span class="nophone">&nbsp;<el:button label="RUNWAY CHOICES" key="R" onClick="void golgotha.local.showRunwayChoices()" /></span> <el:cmdbutton url="gaterecalc" link="${pirep}" label="LOAD GATES" /></c:if>
+<c:if test="${isACARS}"><span class="nophone">&nbsp;<el:button label="RUNWAY CHOICES" key="R" onClick="void golgotha.local.showRunwayChoices()" />
+&nbsp;<el:cmdbutton url="gaterecalc" link="${pirep}" label="LOAD GATES" />
+<c:if test="${summaryEnabled && (empty pirep.analysis)}">&nbsp;<el:cmdbutton url="pirepanalysis" link="${pirep}" post="true" label="ANALYZE FLIGHT" /></c:if></span></c:if>
 </content:filter>
 <c:if test="${fn:isDraft(pirep) && (!empty assignmentInfo) && assignAccess.canRelease}">
 &nbsp;<el:cmdbutton url="assignrelease" link="${assignmentInfo}" label="RELEASE ASSIGNMENT" /></c:if>

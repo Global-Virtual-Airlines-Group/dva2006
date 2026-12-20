@@ -18,7 +18,7 @@ import org.gvagroup.pool.*;
  * A singleton object containing all of the configuration data for the application. This object is internally synchronized
  * to allow thread-safe read and write access to the configuration data.
  * @author Luke
- * @version 12.5
+ * @version 13.1
  * @since 1.0
  */
 
@@ -183,6 +183,20 @@ public final class SystemData implements Serializable {
 	public static void add(String pName, Object value) {
 		log.debug("Adding value {}", pName);
 		_properties.put(pName, value);
+	}
+	
+	/**
+	 * Clears a boolean attribute if a specified secret is not present. If the attribute is not a boolean, a warning is emitted.
+	 * @param attrName the attribute name
+	 * @param secretName the secret name
+	 */
+	public static void ensureSecret(String attrName, String secretName) {
+		boolean bv = getBoolean(attrName);
+		boolean nv = bv & has(secretName);
+		if (nv != bv) {
+			log.warn("No {} secret, clearing {}", secretName, attrName);
+			add(attrName, Boolean.FALSE);
+		}
 	}
 
 	/**
