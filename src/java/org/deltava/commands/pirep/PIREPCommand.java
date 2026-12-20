@@ -32,7 +32,6 @@ import org.deltava.comparators.*;
 
 import org.deltava.dao.*;
 import org.deltava.dao.file.*;
-import org.deltava.dao.http.GetAIAnalysis;
 import org.deltava.security.command.*;
 
 import org.deltava.util.*;
@@ -41,7 +40,7 @@ import org.deltava.util.system.SystemData;
 /**
  * A Web Site Command to handle editing/saving Flight Reports.
  * @author Luke
- * @version 13.0
+ * @version 13.1
  * @since 1.0
  */
 
@@ -791,36 +790,9 @@ public class PIREPCommand extends AbstractFormCommand {
 						ctx.setAttribute("aRunways", aRwys, REQUEST);
 					}
 					
-					// Check for AI analysis
-					if (ac.getCanViewScore() && !pkg.getData().isEmpty() && SystemData.getBoolean("ai.pirep.enabled") && (afr instanceof ACARSFlightReport afr2)) {
+					// Check for AI analysis - load if not present
+					if (ac.getCanViewScore() && (afr instanceof ACARSFlightReport afr2)) {
 						FlightAnalysis fa = dao.getAnalysis(fr.getID());
-						boolean doAnalysis = !SystemData.getBoolean("ai.pirep.checkride_only") || ctx.isUserInRole("Developer");
-						
-						// Load if not present
-						if ((fa == null) && (afr.hasAttribute(Attribute.CHECKRIDE) || doAnalysis)) {
-							GetSystemData ptdao = new GetSystemData(con);
-							Prompt pr = ptdao.getPrompt("FLIGHTSUMMARY", ctx.getDB());
-							
-							try {
-								GetAIAnalysis aidao = new GetAIAnalysis(pkg);
-								aidao.setConnectTimeout(2750);
-								aidao.setReadTimeout(47500);
-								aidao.setPrompt(pr);
-								fa = aidao.execute();
-							} catch (DAOException de) {
-								log.atWarn().withThrowable(de).log("Error loading AI analysis - {}", de.getMessage());
-								fa = new FlightAnalysis(fr.getID(), de.getMessage());
-							}
-							
-							// Save the analysis
-							if (fa.getScore() > 0) {
-								synchronized (this) {
-									SetFlightReport frwdao = new SetFlightReport(con);
-									frwdao.writeAnalysis(fa, ctx.getDB());
-								}
-							}
-						}
-						
 						afr2.setAnalysis(fa);
 					}
 					
