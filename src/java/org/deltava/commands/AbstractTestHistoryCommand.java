@@ -17,7 +17,7 @@ import org.deltava.util.system.SystemData;
 /**
  * A class to support Web Site Commands use a {@link TestingHistoryHelper} object to determine what examinations/transfers a Pilot is eligible for.
  * @author Luke
- * @version 13.0
+ * @version 13.1
  * @since 1.0
  */
 
@@ -46,11 +46,6 @@ public abstract class AbstractTestHistoryCommand extends AbstractCommand {
 	 */
 	protected static final TestingHistoryHelper initTestHistory(Pilot p, Connection c) throws DAOException {
 		
-		// Check the cache
-		TestingHistoryHelper helper = _cache.get(p.cacheKey());
-		if (helper != null)
-			return helper;
-		
 		// Load the Log book
 		String db = SystemData.get("airline.db");
 		CacheableCollection<FlightReport> pireps = _logCache.get(p.cacheKey());
@@ -63,6 +58,11 @@ public abstract class AbstractTestHistoryCommand extends AbstractCommand {
 			pireps = new CacheableList<FlightReport>(p.cacheKey(), data);
 			_logCache.add(pireps);
 		}
+		
+		// Check the cache
+		TestingHistoryHelper helper = _cache.get(p.cacheKey());
+		if (helper != null)
+			return helper;
 
 		// Get the Pilot's equipment program and all equipment types
 		GetEquipmentType eqdao = new GetEquipmentType(c);
