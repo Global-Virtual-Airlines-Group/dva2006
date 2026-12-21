@@ -2,6 +2,7 @@
 package org.deltava.beans.stats;
 
 import java.util.*;
+import java.time.Instant;
 import java.util.stream.Collectors;
 
 import org.deltava.beans.*;
@@ -13,7 +14,7 @@ import org.deltava.comparators.FlightReportComparator;
 /**
  * A bean to store a year's Flights.
  * @author Luke
- * @version 13.0
+ * @version 13.1
  * @since 12.5
  */
 
@@ -22,7 +23,7 @@ public class YearlySummary implements AuthoredBean {
 	private final int _year;
 	private final int _pilotID;
 	
-	private final Collection<FlightReport> _flights = new TreeSet<FlightReport>(new FlightReportComparator(FlightReportComparator.DATE));
+	private final SequencedCollection<FlightReport> _flights = new TreeSet<FlightReport>(new FlightReportComparator(FlightReportComparator.DATE));
 	private final Collection<Airport> _newAirports = new TreeSet<Airport>();
 	private final Collection<String> _newEQ = new TreeSet<String>();
 
@@ -99,6 +100,14 @@ public class YearlySummary implements AuthoredBean {
 	}
 	
 	/**
+	 * Returns the date of the last flown flight.
+	 * @return the date/time of the last flight
+	 */
+	public Instant getLastFlight() {
+		return _flights.isEmpty() ? null : _flights.getLast().getDate();
+	}
+	
+	/**
 	 * Returns whether a Flight report is included in this Summary.
 	 * @param fr the FlightReport
 	 * @return TRUE if included, otherwise FALSE
@@ -107,6 +116,10 @@ public class YearlySummary implements AuthoredBean {
 		return _flights.contains(fr);
 	}
 	
+	/**
+	 * Returns the number of flights.
+	 * @return the number of flights
+	 */
 	public int size() {
 		return _flights.size();
 	}
