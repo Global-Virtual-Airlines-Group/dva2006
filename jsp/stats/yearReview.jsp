@@ -105,7 +105,7 @@ table.form td.eliteStatus, .button {
 </tr>
 <tr class="summary">
  <td class="label">&nbsp;</td>
- <td colspan="2" class="data"><fmt:msg value="${summary.text}" /></td>
+ <td colspan="2" class="data"><fmt:msg value="${summary.text}" bbCode="true" /></td>
 </tr>
 <content:filter roles="HR,Operations,Developer">
 <tr class="summary">
