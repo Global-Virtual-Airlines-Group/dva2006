@@ -117,9 +117,13 @@ public class YearlyReviewCommand extends AbstractTestHistoryCommand {
 			}
 			
 			// Calculate AI summary
+			boolean hasAI = SystemData.getBoolean("ai.summary.enabled");
 			GetAISummary sdao = new GetAISummary(con);
 			AISummary s = sdao.getYearlyReview(p.getID(), year);
-			if ((s == null) && SystemData.getBoolean("ai.summary.enabled")) {
+			if ((s != null) && hasAI && (cy.getLastFlight().isAfter(s.getCreatedOn())))
+				s = null;
+			
+			if ((s == null) && hasAI) {
 				GetSystemData ptdao = new GetSystemData(con);
 				Prompt pr = ptdao.getPrompt("YEARLYREVIEW", ctx.getDB());
 				
