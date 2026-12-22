@@ -1,4 +1,4 @@
-// Copyright 2005, 2008, 2009, 2011, 2016, 2018, 2019, 2020, 2022, 2024, 2025 Global Virtual Airlines Group. All Rights Reserved.
+// Copyright 2005, 2008, 2009, 2011, 2016, 2018, 2019, 2020, 2022, 2024, 2025, 2026 Global Virtual Airlines Group. All Rights Reserved.
 package org.deltava.dao;
 
 import java.sql.*;
@@ -7,11 +7,12 @@ import java.util.*;
 import org.deltava.beans.*;
 import org.deltava.beans.flight.*;
 import org.deltava.beans.schedule.Airline;
+import org.deltava.util.StringUtils;
 
 /**
  * A Data Access Object to retrieve ACARS Flight Reports from the database.
  * @author Luke
- * @version 11.5
+ * @version 13.0
  * @since 1.0
  */
 
@@ -80,6 +81,39 @@ public class GetFlightReportACARS extends GetFlightReports {
 		try (PreparedStatement ps = prepare("SELECT PR.*, PC.COMMENTS, PC.REMARKS, APR.* FROM PIREPS PR, ACARS_PIREPS APR LEFT JOIN PIREP_COMMENT PC ON (APR.ID=PC.ID) WHERE (PR.ID=APR.ID) AND (PR.DATE=DATE(?))")) {
 			ps.setTimestamp(1, createTimestamp(dt));
 			return execute(ps);
+		} catch (SQLException se) {
+			throw new DAOException(se);
+		}
+	}
+	
+	/**
+	 * Returns the AI-generated analysis of a Flight.
+	 * @param id the Flight Report ID
+	 * @return a FlightAnalysis bean, or null if not found
+	 * @throws DAOException if a JDBC error occurs
+	 */
+	public FlightAnalysis getAnalysis(int id) throws DAOException {
+		try (PreparedStatement ps = prepare("SELECT PA.*, IFNULL(GROUP_CONCAT(PAF.FACTOR SEPARATOR ?),?) AS FCT FROM PIREP_ANALYSIS PA LEFT JOIN PIREP_ANALYSIS_FACTORS PAF ON (PA.ID=PAF.ID) WHERE (PA.ID=?) GROUP BY PA.ID")) {
+			ps.setString(1, "||");
+			ps.setString(2, "");
+			ps.setInt(3, id);
+			try (ResultSet rs = ps.executeQuery()) {
+				if (rs.next()) {
+					FlightAnalysis fa = new FlightAnalysis(id, rs.getString(10));
+					fa.setCreatedOn(toInstant(rs.getTimestamp(2)));
+					fa.setMaxmimums(rs.getInt(5), rs.getInt(6));
+					fa.setScores(rs.getInt(3), rs.getInt(5));
+					fa.setTokens(rs.getInt(7), rs.getInt(8));
+					fa.setGenerationTime(rs.getInt(9));
+					String msgs = rs.getString(11);
+					if (!StringUtils.isEmpty(msgs))
+						StringUtils.split(msgs, "||").forEach(fa::addFactor);
+					
+					return fa;
+				}
+			}
+			
+			return null;
 		} catch (SQLException se) {
 			throw new DAOException(se);
 		}

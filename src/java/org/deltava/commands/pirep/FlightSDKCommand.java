@@ -1,4 +1,4 @@
-// Copyright 2020 Global Virtual Airlines Group. All Rights Reserved.
+// Copyright 2020, 2206 Global Virtual Airlines Group. All Rights Reserved.
 package org.deltava.commands.pirep;
 
 import java.sql.Connection;
@@ -13,7 +13,7 @@ import org.deltava.dao.*;
 /**
  * A Web Site Command to display Flight Reports grouped by aircraft SDK.  
  * @author Luke
- * @version 9.0
+ * @version 13.1
  * @since 9.0
  */
 
@@ -41,6 +41,8 @@ public class FlightSDKCommand extends AbstractViewCommand {
         	
         	// Load the flights
         	GetFlightReportACARS frdao = new GetFlightReportACARS(con);
+        	frdao.setQueryStart(vc.getStart());
+        	frdao.setQueryMax(vc.getCount());
         	vc.setResults(frdao.getBySDK(sdk));
         	
         	// Load the pilots

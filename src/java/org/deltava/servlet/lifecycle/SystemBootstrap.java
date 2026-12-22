@@ -35,6 +35,7 @@ import org.gvagroup.tomcat.SharedWorker;
  * The System bootstrap loader, that fires when the servlet container is started or stopped.
  * @author Luke
  * @version 12.5
+ * @version 13.1
  * @since 1.0
  */
 
@@ -64,6 +65,8 @@ public class SystemBootstrap implements ServletContextListener, Thread.UncaughtE
 				sm.load();
 				sm.getKeys().forEach(k -> SystemData.add(k, sm.get(k)));
 				log.info("Loaded {} secrets from {}", Integer.valueOf(sm.size()), SystemData.get("security.secrets"));
+				SystemData.ensureSecret("ai.pirep.enabled", "security.key.claude");
+				SystemData.ensureSecret("ai.summary.enabled", "security.key.claude");
 			} catch (IOException ie) {
 				log.atError().withThrowable(ie).log("Error loading secrets - {}", ie.getMessage());
 			}

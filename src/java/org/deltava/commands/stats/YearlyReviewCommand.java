@@ -2,33 +2,33 @@
 package org.deltava.commands.stats;
 
 import java.util.*;
-import java.time.*;
 import java.util.stream.Collectors;
+import java.time.*;
 import java.sql.Connection;
 
-import org.deltava.beans.Pilot;
+import org.deltava.beans.*;
 import org.deltava.beans.econ.*;
 import org.deltava.beans.flight.*;
-import org.deltava.beans.schedule.*;
+import org.deltava.beans.stats.*;
+import org.deltava.beans.system.Prompt;
+import org.deltava.beans.testing.*;
 
 import org.deltava.commands.*;
 import org.deltava.dao.*;
+import org.deltava.dao.http.GetAIYearlyReview;
 
 import org.deltava.util.StringUtils;
-import org.deltava.util.cache.*;
 import org.deltava.util.system.SystemData;
 
 /**
  * A Web Site Command to display a Year in Review page. 
  * @author Luke
- * @version 13.0
+ * @version 13.1
  * @since 12.4
  */
 
-public class YearlyReviewCommand extends AbstractCommand {
+public class YearlyReviewCommand extends AbstractTestHistoryCommand {
 	
-	private static final Cache<CacheableCollection<FlightReport>> _cache = CacheManager.getCollection(FlightReport.class, "Logbook");
-
 	/**
 	 * Execute the command.
 	 * @param ctx the Command context
@@ -37,23 +37,21 @@ public class YearlyReviewCommand extends AbstractCommand {
 	@Override
 	public void execute(CommandContext ctx) throws CommandException {
 		
+		// Check for elevated options
+		boolean isAdmin = ctx.isUserInRole("Operations") || ctx.isUserInRole("HR");
+		
 		// Get the user ID
 		int userID = ctx.getUser().getID();
 		int id = StringUtils.parse(ctx.getParameter("id"), 0);
-		if ((ctx.isUserInRole("Operations") || ctx.isUserInRole("HR")) && (id > 0))
+		if (isAdmin && (id > 0))
 			userID = id;
 		
 		// Get the year - don't allow current year until after 11/30
 		LocalDate now = LocalDate.now();
 		int currentYear = now.getYear();
 		int year = StringUtils.parse(ctx.getParameter("year"), currentYear);
-		if ((year > currentYear) || ((year == currentYear) && (now.getMonth() != Month.DECEMBER)))
+		if ((year > currentYear) || ((year == currentYear)) && (now.getMonth() != Month.DECEMBER) && (!isAdmin && !ctx.isUserInRole("Developer")))
 			year = currentYear - 1;
-		
-		// Build date range for flights
-		final Instant ed = LocalDate.of(year + 1, 1, 1).atStartOfDay().toInstant(ZoneOffset.UTC);
-		final Instant sd = LocalDate.of(year, 1, 1).atStartOfDay().minusSeconds(1).toInstant(ZoneOffset.UTC);
-		final Instant lsd = LocalDate.of(year - 1, 1, 1).atStartOfDay().minusSeconds(1).toInstant(ZoneOffset.UTC);
 		
 		CommandResult result = ctx.getResult();
 		try {
@@ -65,19 +63,12 @@ public class YearlyReviewCommand extends AbstractCommand {
 			if (p == null)
 				throw notFoundException("Invalid Pilot", userID);
 			
-			// Load the log book and add to cache
-			CacheableCollection<FlightReport> data = _cache.get(p.cacheKey());
-			if (data == null) {
-				GetFlightReports rdao = new GetFlightReports(con);
-				List<FlightReport> pireps = rdao.getByPilot(p.getID(), new LogbookSearchCriteria(null, ctx.getDB()));
-				rdao.loadCaptEQTypes(p.getID(), pireps, ctx.getDB());
-				data = new CacheableList<FlightReport>(p.cacheKey(), pireps);
-				_cache.add(data);
-			}
+			// Load tests and populate logbook
+			TestingHistoryHelper th = initTestHistory(p, con);
+			Collection<FlightReport> data = getLogbook(p);
 			
 			// Remove future flights - clone data before you do so since the cache may be local
 			List<Integer> years = data.stream().mapToInt(fr -> LocalDate.ofInstant(fr.getDate(), ZoneOffset.UTC).getYear()).distinct().boxed().collect(Collectors.toList());
-			Collection<FlightReport> flights = data.stream().filter(fr -> fr.getDate().isBefore(ed)).toList();
 			Collections.sort(years, Comparator.reverseOrder());
 			
 			// Save pilot and years
@@ -85,29 +76,17 @@ public class YearlyReviewCommand extends AbstractCommand {
 			ctx.setAttribute("years", years, REQUEST);
 			ctx.setAttribute("year", Integer.valueOf(year), REQUEST);
 
+			// Load current year and all previous years flights
+			YearlyFilter yf = new YearlyFilter(p.getID(), data);
+			YearlySummary cy = yf.getSummary(year);
+			YearlySummary py = yf.getSummary(year - 1);
+			
 			// Check for no flights
-			if (flights.isEmpty()) {
+			if (cy.size() == 0) {
 				result.setURL("/jsp/stats/yearReviewEmpty.jsp");
 				result.setSuccess(true);
 				return;
 			}
-			
-			// Load current year and all previous years flights
-			Collection<FlightReport> cyFlights = flights.stream().filter(fr -> fr.getDate().isAfter(sd)).toList();
-			Collection<FlightReport> pyFlights = flights.stream().filter(fr -> !cyFlights.contains(fr)).toList();
-			Collection<Airport> cyAP = cyFlights.stream().map(RoutePair::getAirports).flatMap(Collection::stream).collect(Collectors.toCollection(LinkedHashSet::new));
-			Collection<String> cyEQ = cyFlights.stream().map(FlightReport::getEquipmentType).collect(Collectors.toCollection(TreeSet::new));
-			
-			// Get last year's flights
-			Collection<FlightReport> lyFlights = pyFlights.stream().filter(fr -> fr.getDate().isAfter(lsd)).toList();
-			
-			// Load previous airports and equipment
-			Collection<Airport> pyAP = pyFlights.stream().map(RoutePair::getAirports).flatMap(Collection::stream).collect(Collectors.toSet());
-			Collection<String> pyEQ = pyFlights.stream().map(FlightReport::getEquipmentType).collect(Collectors.toSet());
-			Collection<Airport> newAP = cyAP.stream().filter(ap -> !pyAP.contains(ap)).collect(Collectors.toSet());
-			Collection<String> newEQ = cyEQ.stream().filter(eq -> !pyEQ.contains(eq)).collect(Collectors.toSet());
-			Collection<Airport> lyAP = lyFlights.stream().map(RoutePair::getAirports).flatMap(Collection::stream).collect(Collectors.toSet());
-			Collection<String> lyEQ = lyFlights.stream().map(FlightReport::getEquipmentType).collect(Collectors.toSet());
 			
 			// Load elite status
 			if (SystemData.getBoolean("econ.elite.enabled")) {
@@ -120,6 +99,7 @@ public class YearlyReviewCommand extends AbstractCommand {
 				
 				// Check lifetime elite status
 				if (!yrLevels.isEmpty()) {
+					final Instant ed = LocalDate.of(year + 1, 1, 1).atStartOfDay().toInstant(ZoneOffset.UTC);
 					List<EliteLifetimeStatus> allELS = eldao.getAllLifetimeStatus(p.getID(), ctx.getDB());
 					allELS.removeIf(els -> els.getEffectiveOn().isBefore(ed));
 					if (!allELS.isEmpty()) {
@@ -136,17 +116,39 @@ public class YearlyReviewCommand extends AbstractCommand {
 				ctx.setAttribute("hasEliteInYear", Boolean.valueOf(!yrLevels.isEmpty()), REQUEST);
 			}
 			
+			// Calculate AI summary
+			boolean hasAI = SystemData.getBoolean("ai.summary.enabled");
+			GetAISummary sdao = new GetAISummary(con);
+			AISummary s = sdao.getYearlyReview(p.getID(), year);
+			if ((s != null) && hasAI && (cy.getLastFlight().isAfter(s.getCreatedOn())))
+				s = null;
+			
+			if ((s == null) && hasAI) {
+				GetSystemData ptdao = new GetSystemData(con);
+				Prompt pr = ptdao.getPrompt("YEARLYREVIEW", ctx.getDB());
+				
+				try {
+					GetAIYearlyReview aidao = new GetAIYearlyReview(p, cy);
+					aidao.setConnectTimeout(2500);
+					aidao.setReadTimeout(35500);
+					aidao.addExams(th.getExams().stream().filter(YearlyFilter.filter(year)).collect(Collectors.toList()));
+					aidao.setPrompt(pr);
+					s = aidao.execute();
+				} catch (DAOException de) {
+					s = new AISummary(p.getID(), de.getMessage());
+				}
+				
+				// Save the summary
+				if (s.getGenerationTime() > 0) {
+					SetAISummary swdao = new SetAISummary(con);
+					swdao.writeSummary(year, s);
+				}
+			}
+				
 			// Save in request
-			ctx.setAttribute("cyFlights", cyFlights, REQUEST);
-			ctx.setAttribute("lyFlights", lyFlights, REQUEST);
-			ctx.setAttribute("cyAirports", cyAP, REQUEST);
-			ctx.setAttribute("lyAirports", lyAP, REQUEST);
-			ctx.setAttribute("cyEquipment", cyEQ, REQUEST);
-			ctx.setAttribute("lyEquipment", lyEQ, REQUEST);
-			ctx.setAttribute("cyDistance", Integer.valueOf(cyFlights.stream().mapToInt(FlightReport::getDistance).sum()), REQUEST);
-			ctx.setAttribute("lyDistance", Integer.valueOf(lyFlights.stream().mapToInt(FlightReport::getDistance).sum()), REQUEST);
-			ctx.setAttribute("newEQ", newEQ, REQUEST);
-			ctx.setAttribute("newAP", newAP, REQUEST);
+			ctx.setAttribute("current", cy, REQUEST);
+			ctx.setAttribute("previous", py, REQUEST);
+			ctx.setAttribute("summary", s, REQUEST);
 		} catch (DAOException de) {
 			throw new CommandException(de);
 		} finally {

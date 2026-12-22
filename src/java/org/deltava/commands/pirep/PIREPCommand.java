@@ -22,8 +22,7 @@ import org.deltava.beans.testing.*;
 import org.deltava.beans.servinfo.NetworkOutage;
 import org.deltava.beans.servinfo.OnlineTime;
 import org.deltava.beans.servinfo.PositionData;
-import org.deltava.beans.simbrief.BriefingPackage;
-import org.deltava.beans.simbrief.PackageFormat;
+import org.deltava.beans.simbrief.*;
 import org.deltava.beans.stats.*;
 import org.deltava.beans.system.*;
 import org.deltava.beans.schedule.*;
@@ -33,7 +32,6 @@ import org.deltava.comparators.*;
 
 import org.deltava.dao.*;
 import org.deltava.dao.file.*;
-
 import org.deltava.security.command.*;
 
 import org.deltava.util.*;
@@ -42,7 +40,7 @@ import org.deltava.util.system.SystemData;
 /**
  * A Web Site Command to handle editing/saving Flight Reports.
  * @author Luke
- * @version 12.5
+ * @version 13.1
  * @since 1.0
  */
 
@@ -449,6 +447,12 @@ public class PIREPCommand extends AbstractFormCommand {
 				AssignmentAccessControl aac = new AssignmentAccessControl(ctx, assign);
 				aac.validate();
 				
+				// Calculate expiration time
+				if (assign.getExpirationDate() != null) {
+					Duration d = Duration.between(Instant.now(), assign.getExpirationDate());
+					ctx.setAttribute("assignmentExpiration", Long.valueOf(d.toDays()), REQUEST);
+				}
+				
 				// Save access and assignment
 				ctx.setAttribute("assignmentInfo", assign, REQUEST);
 				ctx.setAttribute("assignAccess", aac, REQUEST);
@@ -622,7 +626,7 @@ public class PIREPCommand extends AbstractFormCommand {
 				// Check if we can track online time from client
 				final long ocMask = Capabilities.IVAP.getMask() | Capabilities.VPILOT.getMask() | Capabilities.XIVAP.getMask();
 				boolean hasClientOnlineTime = ((ocMask & afr.getCapabilities()) != 0);
-
+				
 				// Get the route data from the DAFIF database
 				GetACARSLog ardao = new GetACARSLog(con);
 				FlightInfo info = ardao.getInfo(flightID);
@@ -635,7 +639,7 @@ public class PIREPCommand extends AbstractFormCommand {
 					
 					// Load position data and scoring package - we use package for online time calculations as well
 					AircraftPolicyOptions opts = (acInfo == null) ? null : acInfo.getOptions(SystemData.get("airline.code"));
-					ScorePackage pkg = new ScorePackage(acInfo, afr, info.getRunwayD(), info.getRunwayA(), opts);
+					ScorePackage pkg = new ScorePackage(acInfo, afr, p, info.getRunwayD(), info.getRunwayA(), opts);
 					pkg.setGates(info.getGateD(), info.getGateA());
 					if ((ac.getCanViewScore() || hasClientOnlineTime) && (afr.getFDR() != Recorder.XACARS)) {
 						GetACARSPositions posdao = new GetACARSPositions(con);
@@ -678,6 +682,14 @@ public class PIREPCommand extends AbstractFormCommand {
 						if (acfr.getOnTime() != OnTime.UNKNOWN) {
 							GetACARSOnTime aotdao = new GetACARSOnTime(con);
 							ctx.setAttribute("onTimeEntry", aotdao.getOnTime(acfr), REQUEST);
+						}
+						
+						// Validate landing G-force
+						double g = LandingScorer.calculateG(afr.getLandingVSpeed(), afr.getEquipmentType());
+						double deltaG = Math.abs(g - acfr.getLandingG());
+						if (deltaG > 0.65) {
+							acfr.addStatusUpdate(0, HistoryType.SYSTEM, String.format("Updated landing vertial decceleration from %.3f to %.3f", Double.valueOf(acfr.getLandingG()), Double.valueOf(g)));
+							acfr.setLandingG(g);
 						}
 					}
 					
@@ -778,6 +790,12 @@ public class PIREPCommand extends AbstractFormCommand {
 						ctx.setAttribute("aRunways", aRwys, REQUEST);
 					}
 					
+					// Check for AI analysis - load if not present
+					if (ac.getCanViewScore() && (afr instanceof ACARSFlightReport afr2)) {
+						FlightAnalysis fa = dao.getAnalysis(fr.getID());
+						afr2.setAnalysis(fa);
+					}
+					
 					// Save ACARS route, stripping out excessive bits
 					ctx.setAttribute("filedRoute", GeoUtils.stripDetours(route, 250), REQUEST);
 				}
@@ -827,6 +845,7 @@ public class PIREPCommand extends AbstractFormCommand {
 				if (pd.isEmpty())
 					pd.addAll(tdao.get(fr.getID()));
 				
+				// TODO: Consider moving this into FlightSubmissionHelper
 				hasTrack |= !pd.isEmpty();
 				long age = (fr.getSubmittedOn() == null) ? Long.MAX_VALUE : (System.currentTimeMillis() - fr.getSubmittedOn().toEpochMilli()) / 1000;
 				if (pd.isEmpty() && (age < 86000)) {

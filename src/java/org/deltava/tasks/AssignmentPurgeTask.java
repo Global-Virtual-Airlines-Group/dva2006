@@ -46,7 +46,7 @@ public class AssignmentPurgeTask extends Task {
 			SetAssignment wdao = new SetAssignment(con);
 			for (AssignmentInfo a :  assignments) {
 				String edt = StringUtils.format(a.getExpirationDate(), "MM/dd/yyyy");
-				if (now.isAfter(a.getAssignDate())) {
+				if (now.isAfter(a.getExpirationDate())) {
 					Pilot usr = pdao.get(a.getPilotID());
 					if (usr == null) {
 						log.warn("Unknown Pilot ID - {}", Integer.valueOf(a.getPilotID()));

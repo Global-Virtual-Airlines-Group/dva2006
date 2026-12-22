@@ -557,16 +557,10 @@
 
 	<registration>
 		<list name="reject_domain" attr="domain" unique="true">
-			<domain>hotmail.com</domain>
-			<domain>hotmail.co.uk</domain>
-			<domain>outlook.com</domain>
 			<domain>live.com</domain>
-			<domain>msn.com</domain>
 			<domain>live.co.uk</domain>
 			<domain>att.net</domain>
 			<domain>sbcglobal.net</domain>
-			<domain>bellsouth.net</domain>
-			<domain>yahoo.com</domain>
 		</list>
 
 		<auto_reject type="Integer">5</auto_reject>
@@ -688,6 +682,17 @@
 		<tasks_by>DVA2570</tasks_by>
 	</users>
 	
+	<!-- AI Analysis -->
+	<ai>
+		<pirep>
+			<enabled type="Boolean">true</enabled>
+			<checkride_only type="Boolean">true</checkride_only>
+		</pirep>
+		<summary>
+			<enabled type="Boolean">true</enabled>
+		</summary>
+	</ai>
+
 	<!-- ACARS Server Properties -->
 	<acars>
 		<enabled type="Boolean">true</enabled>
