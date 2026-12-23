@@ -28,7 +28,7 @@ cd /home/backup/db
 
 # Set up mysql utility aliases
 mysql="/usr/bin/mysql -h mysql.gva.aws --skip-column-names"
-mysqldump="/usr/bin/mysqldump -h mysql.gva.aws"
+mysqldump="/usr/bin/mariadb-dump -h mysql.gva.aws"
 
 # Dump core table
 echo 'Writing mySQL configuration'
@@ -134,7 +134,7 @@ echo 'Writing DVA database'
 $mysqldump $dump_opt `cat /etc/sqlbackup.conf` --ignore-table=dva.GALLERY --ignore-table=dva.GALLERYSCORE --ignore-table=dva.FLIGHTSTATS_LANDSCORE \
  --ignore-table=dva.FLIGHTSTATS_AIRPORT --ignore-table=dva.FLIGHTSTATS_DATE --ignore-table=dva.FLIGHTSTATS_EQTYPE --ignore-table=dva.FLIGHTSTATS_LANDING \
  --ignore-table=dva.FLIGHTSTATS_PILOT --ignore-table=dva.FLIGHTSTATS_ROUTES --ignore-table=dva.FLIGHTSTATS_NETWORK --ignore-table=dva.FLIGHTSTATS_GATE \
- --ignore-table=dva.PIREPS --ignore-table=dva.ACARS_PIREPS --ignore-table=dva.PIREP_COMMENT --ignore-table=dva.PIREP_ANALYSIS --ignore-table=dva.PIREP_ANALYSIS_FACTORS \ 
+ --ignore-table=dva.PIREPS --ignore-table=dva.ACARS_PIREPS --ignore-table=dva.PIREP_COMMENT --ignore-table=dva.PIREP_ANALYSIS --ignore-table=dva.PIREP_ANALYSIS_FACTORS \
  --ignore-table=dva.PIREP_ROUTE --ignore-table=dva.PIREP_DRAFT --ignore-table=dva.PIREP_ELITE --ignore-table=dva.PIREP_ELITE_ENTRIES \ 
  --ignore-table=dva.PROMO_EQ --ignore-table=dva.ACARS_ONTIME --ignore-table=dva.ONLINE_TRACK \
  --ignore-table=dva.PIREP_STATUS_HISTORY --ignore-table=dva.PIREP_SIMBRIEF --ignore-table=dva.ACARS_METADATA --ignore-table=dva.RAW_SCHEDULE \
