@@ -4,7 +4,7 @@ package org.deltava.beans;
 /**
  * A bean to store AI summaries. 
  * @author Luke
- * @version 13.0
+ * @version 13.1
  * @since 12.5
  */
 
@@ -22,10 +22,7 @@ public class AISummary extends AIResponse {
 		_text = text;
 	}
 
-	/**
-	 * Returns the summary text.
-	 * @return the text
-	 */
+	@Override
 	public String getText() {
 		return _text;
 	}

@@ -6,7 +6,7 @@ import java.time.Instant;
 /**
  * A container bean for AI response data.
  * @author Luke
- * @version 13.0
+ * @version 13.1
  * @since 12.5
  */
 
@@ -26,7 +26,14 @@ public abstract class AIResponse extends DatabaseBean {
 		super();
 		setID(id);
 	}
-	
+
+	/**
+	 * Returns the response text from the LLM, or an error message.
+	 * @return the response text
+	 * @see AIResponse#isError()
+	 */
+	public abstract String getText();
+		
 	/**
 	 * Returns the creation date of this response.
 	 * @return the creation date/time
@@ -57,6 +64,15 @@ public abstract class AIResponse extends DatabaseBean {
 	 */
 	public int getOutputTokens() {
 		return _outTokens;
+	}
+	
+	/**
+	 * Returns if this response is an error message.
+	 * @return TRUE if the message contains &quot;Error&quot;, otherwise FALSE
+	 */
+	public boolean isError() {
+		String txt = getText();
+		return (txt != null) && txt.toLowerCase().contains("error");
 	}
 	
 	/**
