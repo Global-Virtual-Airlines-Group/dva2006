@@ -21,7 +21,7 @@ import org.deltava.util.system.SystemData;
 /**
  * A utility class to generate Discord responses.
  * @author Luke
- * @version 12.4
+ * @version 13.1
  * @since 11.1
  */
 
@@ -116,13 +116,13 @@ class EmbedGenerator {
      * Creates a registration status message, to provide feedback to the Pilot about registration status.
      * @param e the MessageCreateEvent
      * @param p the Pilot
-     * @param roles the Discord security Roles
+     * @param roles the missing Discord security Roles
      * @return an EmbedBuilder
      */
     static EmbedBuilder createStatus(MessageCreateEvent e, Pilot p, Collection<Role> roles) {
     	
     	boolean s1Complete = (p != null) && p.getExternalIDs().containsKey(ExternalID.DISCORD);
-    	boolean s2Complete = !roles.isEmpty();
+    	boolean s2Complete = roles.isEmpty();
     	
     	String code = SystemData.get("airline.code");
     	String host = SystemData.get("airline.url");

@@ -27,7 +27,7 @@ import org.deltava.util.system.SystemData;
  * A Discord message receiver.
  * @author Luke
  * @author danielw
- * @version 12.5
+ * @version 13.1
  * @since 11.0
  */
 
@@ -89,8 +89,13 @@ public class MessageReceivedListener implements MessageCreateListener {
     				
     				case "status":
     					p = Bot.getPilot(u.getIdAsString());
+    					Collection<Role> neededRoles = RoleHelper.calculateRoles(p);
+    					Collection<Role> roles = u.getRoles(srv);
+    					neededRoles.removeAll(roles);
+    					
     					log.info("Registration status request [ Name = {}, UUID = {}, Server = {}, Pilot = {} ]", u.getName(), Long.toHexString(u.getId()), Long.valueOf(srv.getId()), (p != null) ? p.getName() : "UNLINKED");
-    					u.sendMessage(EmbedGenerator.createStatus(e, p, u.getRoles(srv)));
+    					log.info("{} missing Roles = {}", u.getName(), neededRoles.stream().map(Role::toString).toList());
+    					u.sendMessage(EmbedGenerator.createStatus(e, p, neededRoles));
     					break;
     				
     				case "help":
@@ -144,15 +149,20 @@ public class MessageReceivedListener implements MessageCreateListener {
         	return;
         }
         
+        // Calculate missing roles
+        Collection<Role> missingRoles = RoleHelper.calculateRoles(p);
+        Collection<Role> currentRoles = msgAuth.getRoles(srv);
+        missingRoles.removeAll(currentRoles);
+        log.info("Adding {} Roles to {} ({})", missingRoles.stream().map(Role::toString).toList(), p.getName(), p.getPilotCode());
+        
         // Set roles
-        Collection<Role> roles = RoleHelper.calculateRoles(p);
         IntervalTaskTimer tt = new IntervalTaskTimer();
-        CompletableFuture<?>[] fs = roles.stream().map(msgAuth::addRole).toList().toArray(new CompletableFuture[roles.size()]);
+        CompletableFuture<?>[] fs = missingRoles.stream().map(msgAuth::addRole).toList().toArray(new CompletableFuture[missingRoles.size()]);
         CompletableFuture.allOf(fs).join();
         tt.mark("roles");
         
         // Set nickname
-        Bot.assignNickname(p, roles);
+        Bot.assignNickname(p, missingRoles);
        	tt.mark("nickname");
         
         // Everything went well
