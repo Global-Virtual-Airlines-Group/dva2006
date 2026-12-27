@@ -322,8 +322,8 @@
 <c:set var="pa" value="${pirep.analysis}" scope="page" />
 <tr class="analysisData">
  <td class="label top">AI Flight Analysis</td>
- <td class="data" colspan="${cspan}"><fmt:msg value="${pa.message}" /><c:if test="${!empty pa.factors}"><hr><span class="small ita"><c:forEach var="fct" items="${pa.factors}" varStatus="fcStatus">
-${fct}<c:if test="${!fcStatus.last}"><br></c:if></c:forEach> 
+ <td class="data" colspan="${cspan}"><fmt:msg value="${pa.text}" /><c:if test="${!empty pa.factors}"><hr><span class="small ita"><c:forEach var="fct" items="${pa.factors}" varStatus="fcStatus">
+${fct}<c:if test="${!fcStatus.last}"><br></c:if></c:forEach></span>
 </c:if></td>
 </tr>
 <content:filter roles="HR,PIREP,Developer">

@@ -8,7 +8,7 @@ import org.deltava.beans.*;
 /**
  * A bean to store AI-generated Flight Analysis data.
  * @author Luke
- * @version 13.0
+ * @version 13.1
  * @since 12.5
  */
 
@@ -73,11 +73,8 @@ public class FlightAnalysis extends AIResponse {
 		return Math.min(100, _safety + _comfort);
 	}
 	
-	/**
-	 * Returns the flight analysis text.
-	 * @return the text
-	 */
-	public String getMessage() {
+	@Override
+	public String getText() {
 		return _msg;
 	}
 	

@@ -304,7 +304,7 @@ public class SetFlightReport extends DAO {
 				ps.setInt(7, fa.getInputTokens());
 				ps.setInt(8, fa.getOutputTokens());
 				ps.setLong(9, fa.getGenerationTime());
-				ps.setString(10, fa.getMessage());
+				ps.setString(10, fa.getText());
 				executeUpdate(ps, 1);
 			}
 			
