@@ -197,7 +197,8 @@ table.form td.eliteStatus {
 <c:if test="${!fn:isDraft(pirep)}">
 <tr>
  <td class="label">Simulator</td>
- <td class="data sec bld">${pirep.simulator.name}<c:if test="${flightInfo.simMajor > 1}">&nbsp;<content:simVersion sim="${pirep.simulator}" major ="${flightInfo.simMajor}" minor="${flightInfo.simMinor}" /></c:if></td>
+ <td class="data sec bld">${pirep.simulator.name}<c:if test="${flightInfo.simMajor > 1}">&nbsp;<content:simVersion sim="${pirep.simulator}" major ="${flightInfo.simMajor}" minor="${flightInfo.simMinor}" /></c:if>
+<c:if test="${flightInfo.simPlatform.ordinal() > 0}"> - <span class="small ter bld">${flightInfo.simPlatform}</span></c:if></td>
 </tr>
 </c:if>
 <c:if test="${access.canDispose && fn:isOnline(pirep)}">
