@@ -1,4 +1,4 @@
-// Copyright 2009, 2010, 2011, 2012, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025 Global Virtual Airlines Group. All Rights Reserved.
+// Copyright 2009, 2010, 2011, 2012, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026 Global Virtual Airlines Group. All Rights Reserved.
 package org.deltava.beans.acars;
 
 import static org.deltava.beans.flight.Attribute.*;
@@ -25,7 +25,7 @@ import org.deltava.util.system.SystemData;
 /**
  * A utility class to parse XML-format offline Flight Reports.
  * @author Luke
- * @version 12.3
+ * @version 13.1
  * @since 2.4
  */
 
@@ -128,11 +128,13 @@ public final class OfflineFlightParser {
 		result.setInfo(inf);
 		
 		// Load simulator and platform
-		inf.setPlatform(OperatingSystem.values()[StringUtils.parse(ie.getChildTextTrim("platform"), 0)]);
+		inf.setSimPlatform(OperatingSystem.values()[StringUtils.parse(ie.getChildTextTrim("platform"), 0)]);
+		inf.setIsSim64Bit(Boolean.parseBoolean(ie.getChildTextTrim("is64Bit")));
+		inf.setClientPlatform(OperatingSystem.values()[StringUtils.parse(ie.getChildTextTrim("acarsPlatform"), 0)]);
+		inf.setIsACARS64Bit(Boolean.parseBoolean(ie.getChildTextTrim("isACARS64Bit")));
+		
 		String sim = ie.getChildTextTrim("fs_ver");
 		inf.setSimulator(Simulator.fromName(sim, Simulator.UNKNOWN));
-		inf.setIsSim64Bit(Boolean.parseBoolean(ie.getChildTextTrim("is64Bit")));
-		inf.setIsACARS64Bit(Boolean.parseBoolean(ie.getChildTextTrim("isACARS64Bit")));
 		inf.setFDR(Recorder.ACARS); // need to set after sim
 		if (inf.getSimulator() == Simulator.UNKNOWN)
 			log.warn("Unknown simulator version - {}", sim);

@@ -15,7 +15,7 @@ import org.deltava.util.*;
 /**
  * A bean to store ACARS Flight Information records.
  * @author Luke
- * @version 12.5
+ * @version 13.1
  * @since 1.0
  */
 
@@ -53,6 +53,7 @@ public class FlightInfo extends ACARSLogEntry implements FlightData, TimeSpan, V
 	private int _simMinor;
 	private OperatingSystem _os = OperatingSystem.WINDOWS;
 	private boolean _isSim64Bit;
+	private OperatingSystem _acarsOS = OperatingSystem.WINDOWS;
 	private boolean _isACARS64Bit;
 	private AutopilotType _ap = AutopilotType.DEFAULT;
 	
@@ -325,9 +326,9 @@ public class FlightInfo extends ACARSLogEntry implements FlightData, TimeSpan, V
 	
 	/**
 	 * Returns the underlying simulator platform.
-	 * @return an OperatingSystem
+	 * @return an OperatingSystem enum
 	 */
-	public OperatingSystem getPlatform() {
+	public OperatingSystem getSimPlatform() {
 		return _os;
 	}
 	
@@ -337,6 +338,14 @@ public class FlightInfo extends ACARSLogEntry implements FlightData, TimeSpan, V
 	 */
 	public boolean getIsSim64Bit() {
 		return _isSim64Bit;
+	}
+	
+	/**
+	 * Returns the ACARS client platform.
+	 * @return an OperatingSystem enum
+	 */
+	public OperatingSystem getClientPlatform() {
+		return _acarsOS;
 	}
 	
 	/**
@@ -822,7 +831,7 @@ public class FlightInfo extends ACARSLogEntry implements FlightData, TimeSpan, V
 	 * Updates the underlying simulator platform.
 	 * @param os an OperatingSystem
 	 */
-	public void setPlatform(OperatingSystem os) {
+	public void setSimPlatform(OperatingSystem os) {
 		_os = os;
 	}
 	
@@ -833,6 +842,14 @@ public class FlightInfo extends ACARSLogEntry implements FlightData, TimeSpan, V
 	public void setIsSim64Bit(boolean is64) {
 		if ((_sim != Simulator.P3Dv4) && (_sim != Simulator.XP11))
 			_isSim64Bit = is64;
+	}
+	
+	/**
+	 * Updates the ACARS client platform.
+	 * @param os an OperatingSystem
+	 */
+	public void setClientPlatform(OperatingSystem os) {
+		_acarsOS = os;
 	}
 	
 	/**

@@ -1,4 +1,4 @@
-// Copyright 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025 Global Virtual Airlines Group. All Rights Reserved.
+// Copyright 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026 Global Virtual Airlines Group. All Rights Reserved.
 package org.deltava.dao;
 
 import java.sql.*;
@@ -17,7 +17,7 @@ import org.deltava.util.system.SystemData;
 /**
  * A Data Access Object to load ACARS information.
  * @author Luke
- * @version 11.6
+ * @version 13.1
  * @since 1.0
  */
 
@@ -330,17 +330,18 @@ public class GetACARSData extends DAO {
 				info.setSimulatorVersion(rs.getInt(26), rs.getInt(27));
 				info.setTXCode(rs.getInt(28));
 				info.setAutopilotType(AutopilotType.values()[rs.getInt(29)]);
-				info.setPlatform(OperatingSystem.values()[rs.getInt(30)]);
+				info.setSimPlatform(OperatingSystem.values()[rs.getInt(30)]);
 				info.setIsSim64Bit(rs.getBoolean(31));
-				info.setIsACARS64Bit(rs.getBoolean(32));
-				info.setRemoteAddr(rs.getString(33));
-				info.setRouteID(rs.getInt(34));
-				info.setDispatcherID(rs.getInt(35));
-				info.setDispatchLogID(rs.getInt(36));
-				info.setPassengers(rs.getInt(37));
-				info.setSeats(rs.getInt(38));
-				info.setLoadType(LoadType.values()[rs.getInt(39)]);
-				info.setLoadFactor(rs.getDouble(40));
+				info.setClientPlatform(OperatingSystem.values()[rs.getInt(32)]);
+				info.setIsACARS64Bit(rs.getBoolean(33));
+				info.setRemoteAddr(rs.getString(34));
+				info.setRouteID(rs.getInt(35));
+				info.setDispatcherID(rs.getInt(36));
+				info.setDispatchLogID(rs.getInt(37));
+				info.setPassengers(rs.getInt(38));
+				info.setSeats(rs.getInt(39));
+				info.setLoadType(LoadType.values()[rs.getInt(40)]);
+				info.setLoadFactor(rs.getDouble(41));
 				results.add(info);
 			}
 		}
