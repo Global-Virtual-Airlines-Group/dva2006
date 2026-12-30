@@ -143,7 +143,7 @@
  <td class="label top">Other Tanks</td>
  <td class="sec data"><fmt:list value="${aircraft.tankNames[tankTypes[2]]}" delim=", " empty="NONE" /></td>
 </tr>
-<%@ include file="/jsp/auditLog.jspf" %>
+<c:if test="${access.canEdit}"><%@ include file="/jsp/auditLog.jspf" %></c:if>
 </el:table>
 
 <!-- Button Bar -->
