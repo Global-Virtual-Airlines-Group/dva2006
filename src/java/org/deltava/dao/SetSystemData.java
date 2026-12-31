@@ -11,7 +11,7 @@ import org.deltava.beans.system.*;
 /**
  * A Data Access Object to write system logging (user commands, tasks) entries.
  * @author Luke
- * @version 13.0
+ * @version 13.1
  * @since 1.0
  */
 
@@ -145,20 +145,6 @@ public class SetSystemData extends DAO {
 			ps.setString(3, host);
 			ps.setString(4, h);
 			executeUpdate(ps, 1);
-		} catch (SQLException se) {
-			throw new DAOException(se);
-		}
-	}
-
-	/**
-	 * Removes a login/registration blacklist entry containing a particular IP address.
-	 * @param addr the IP address
-	 * @throws DAOException if a JDBC error occurs
-	 */
-	public void deleteBlacklist(String addr) throws DAOException {
-		try (PreparedStatement ps = prepareWithoutLimits("DELETE FROM SYS_BLACKLIST WHERE (ADDRESS=INET6_ATON(?))")) {
-			ps.setString(1, addr);
-			executeUpdate(ps, 0);
 		} catch (SQLException se) {
 			throw new DAOException(se);
 		}
